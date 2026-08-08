@@ -141,7 +141,10 @@ BUILTIN_FORMS: list[dict[str, Any]] = [
             {"key": "quantity", "label": "Items affected", "kind": "number"},
             {"key": "severity", "label": "Severity", "kind": "choice",
              "options": ["low", "medium", "high", "critical"]},
-            {"key": "due", "label": "Needed by", "kind": "text"},
+            {"key": "due", "label": "Needed by", "kind": "text",
+             "hint": "A deadline in any phrasing — 'before the Monday shift', "
+                     "'end of day', 'Monday shift se pehle'. Without this hint it "
+                     "gets heard but filed as unmatched instead of here."},
             {"key": "reference", "label": "Reference number", "kind": "text",
              "hint": "Often spoken letter by letter, e.g. W H four nine two one"},
         ],

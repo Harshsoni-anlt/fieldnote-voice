@@ -56,7 +56,17 @@ async def _seed_demo() -> None:
         info = await asyncio.to_thread(audio.inspect, dest.read_bytes())
         rec_id = _insert_recording(src.name, dest, info)
         log.info("seeding the first-run demo from %s", src.name)
-        await _run_extraction(rec_id, form)
+        rec = await _run_extraction(rec_id, form)
+
+        # Mark it saved so the app opens populated rather than empty — but only
+        # if the required fields actually came back filled. A seeded record that
+        # would fail the app's own save rules should not bypass them.
+        missing = [v for v in rec["values"] if v["required"] and not (v["value"] or "").strip()]
+        if not missing:
+            db.execute("UPDATE records SET status='saved' WHERE id=?", (rec["id"],))
+        else:
+            log.info("demo left as a draft: %s not heard",
+                     ", ".join(v["label"] for v in missing))
     except Exception:                                  # noqa: BLE001
         log.exception("demo seeding failed; starting empty")
     finally:
