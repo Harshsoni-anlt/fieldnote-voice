@@ -1,0 +1,15 @@
+# --- Web ---
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart          # audio upload
+pydantic>=2.7
+
+# --- HTTP (Gemini and Ollama are both plain REST) ---
+httpx>=0.27
+
+# --- Audio maths: noise floor, duration, trimming ---
+# Decoding happens in the browser, so there is nothing to install for that.
+numpy>=1.26
+
+# --- Config ---
+python-dotenv>=1.0

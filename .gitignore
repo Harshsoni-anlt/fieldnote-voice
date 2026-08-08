@@ -1,0 +1,23 @@
+# Env / secrets
+.env
+.env.local
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Data — never commit recordings
+data/uploads/
+data/_robustness/
+data/*.db
+data/*.db-*
+!data/sample/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# OS
+.DS_Store
