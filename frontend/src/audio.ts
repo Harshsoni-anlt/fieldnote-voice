@@ -13,17 +13,31 @@
 export const TARGET_RATE = 16000;
 
 export type Recorder = {
+  /** Returns a finished 16 kHz mono WAV — no decode step needed. */
   stop: () => Promise<Blob>;
   cancel: () => void;
   /** 0..1, for a live level meter. Reading it costs nothing. */
   level: () => number;
 };
 
-/** Ask for the mic and start capturing. Rejects with a usable message. */
+/**
+ * Ask for the mic and start capturing.
+ *
+ * This captures raw PCM through Web Audio rather than using MediaRecorder.
+ * MediaRecorder produces a *streamed* container — webm/opus in Chrome, mp4 in
+ * Safari — and those blobs frequently lack the duration and cue metadata that
+ * `decodeAudioData` needs, so decoding a recording fails with "Could not read
+ * that recording" even though the audio is perfectly fine. Taking the samples
+ * straight off the graph removes the decode step entirely: we already have
+ * Float32 PCM, so there is nothing to parse and nothing to fail.
+ *
+ * Uploads still go through decodeAudioData, which is the right tool there —
+ * a file on disk is complete and well-formed.
+ */
 export async function startRecording(): Promise<Recorder> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error(
-      "This browser will not give access to a microphone. Safari and Chrome both " +
+      "This browser will not give access to a microphone. Chrome and Safari both " +
         "work; note that browsers only allow recording on localhost or over HTTPS.",
     );
   }
@@ -49,51 +63,74 @@ export async function startRecording(): Promise<Recorder> {
     throw new Error(`Could not open the microphone: ${(e as Error).message}`);
   }
 
-  // Level meter, so a person can see the mic is actually hearing them before
-  // they talk for a minute into a dead input.
   const ctx = new AudioContext();
+  // Safari suspends new contexts until a gesture; this call is already inside one.
+  if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+
+  const source = ctx.createMediaStreamSource(stream);
   const analyser = ctx.createAnalyser();
   analyser.fftSize = 1024;
-  ctx.createMediaStreamSource(stream).connect(analyser);
-  const buf = new Uint8Array(analyser.fftSize);
+  source.connect(analyser);
+  const meter = new Uint8Array(analyser.fftSize);
 
-  // Let the browser pick a container it can actually produce; we re-encode anyway.
-  const mime = ["audio/webm", "audio/mp4", "audio/ogg"].find(
-    (m) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m),
-  );
-  const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-  const chunks: BlobPart[] = [];
-  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  rec.start();
+  const chunks: Float32Array[] = [];
+  let total = 0;
 
+  // ScriptProcessor is deprecated but is the one PCM tap that works in every
+  // current browser including Safari. A voice note is short enough that running
+  // on the main thread is not a problem.
+  const BUF = 4096;
+  const node = ctx.createScriptProcessor(BUF, 1, 1);
+  node.onaudioprocess = (e) => {
+    const input = e.inputBuffer.getChannelData(0);
+    chunks.push(new Float32Array(input));
+    total += input.length;
+  };
+  source.connect(node);
+  // ScriptProcessor only fires while connected to a destination. Route it
+  // through a silent gain node so nothing is played back to the room.
+  const mute = ctx.createGain();
+  mute.gain.value = 0;
+  node.connect(mute);
+  mute.connect(ctx.destination);
+
+  const rate = ctx.sampleRate;
   const teardown = () => {
+    try {
+      node.disconnect();
+      mute.disconnect();
+      source.disconnect();
+    } catch {
+      /* already torn down */
+    }
     stream.getTracks().forEach((t) => t.stop());
     ctx.close().catch(() => {});
   };
 
   return {
     level: () => {
-      analyser.getByteTimeDomainData(buf);
+      analyser.getByteTimeDomainData(meter);
       let peak = 0;
-      for (let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i] - 128) / 128);
+      for (let i = 0; i < meter.length; i++) peak = Math.max(peak, Math.abs(meter[i] - 128) / 128);
       return peak;
     },
-    cancel: () => {
-      try {
-        rec.stop();
-      } catch {
-        /* already stopped */
-      }
+    cancel: teardown,
+    stop: async () => {
       teardown();
+      const flat = new Float32Array(total);
+      let at = 0;
+      for (const c of chunks) {
+        flat.set(c, at);
+        at += c.length;
+      }
+      if (!flat.length) {
+        throw new Error(
+          "Nothing was captured from the microphone. Check the right input is " +
+            "selected in system settings and try again.",
+        );
+      }
+      return encodeWav(resample(flat, rate, TARGET_RATE), TARGET_RATE);
     },
-    stop: () =>
-      new Promise<Blob>((resolve) => {
-        rec.onstop = () => {
-          teardown();
-          resolve(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
-        };
-        rec.stop();
-      }),
   };
 }
 

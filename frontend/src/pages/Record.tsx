@@ -103,10 +103,12 @@ export default function Record({ onSaved }: { onSaved: () => void }) {
 
   const finish = async () => {
     if (!recorder.current) return;
-    const blob = await recorder.current.stop();
-    recorder.current = null;
     try {
-      await handleAudio(await toWav(blob), "recording.wav");
+      // Already a finished WAV: recording captures PCM directly, so there is no
+      // container to decode and nothing that can fail to parse.
+      const wav = await recorder.current.stop();
+      recorder.current = null;
+      await handleAudio(wav, "recording.wav");
     } catch (e) {
       setError((e as Error).message);
       setStage("idle");
