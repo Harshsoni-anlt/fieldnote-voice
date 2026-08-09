@@ -1,6 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type Stats } from "../api";
-import { Button, Card, Empty, ErrorNote, QualityBadge, Spinner, Stat } from "../components/ui";
+import { Button, Section as Card, Empty, ErrorNote, QualityBadge, Spinner } from "../components/ui";
+
+/** A number and its name. No box — the number's size is the hierarchy. */
+function Stat({ label, value, hint, accent }:
+  { label: string; value: React.ReactNode; hint?: string; accent?: string }) {
+  return (
+    <div>
+      <div className="text-[10px] uppercase tracking-wide" style={{ color: "var(--ink-muted)", letterSpacing: ".06em" }}>
+        {label}
+      </div>
+      <div className="text-[28px] font-semibold mt-1.5 leading-none tracking-tight"
+           style={{ color: accent ?? "var(--ink)" }}>{value}</div>
+      {hint && <div className="text-xs mt-2 leading-relaxed" style={{ color: "var(--ink-muted)" }}>{hint}</div>}
+    </div>
+  );
+}
 
 export default function Dashboard({ goto }: { goto: (p: "record") => void }) {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -77,7 +92,7 @@ export default function Dashboard({ goto }: { goto: (p: "record") => void }) {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-5">
-        <Card title="By form" subtitle="Which forms are actually being used">
+        <Card title="By form">
           {stats.by_form.filter((f) => f.records).length === 0 ? (
             <Empty title="Nothing saved yet" />
           ) : (
@@ -101,7 +116,7 @@ export default function Dashboard({ goto }: { goto: (p: "record") => void }) {
           )}
         </Card>
 
-        <Card title="Languages spoken" subtitle="What people actually used, not what was configured">
+        <Card title="Languages spoken" aside="what people actually spoke">
           {stats.by_language.length === 0 ? <Empty title="No records yet" /> : (
             <ul className="space-y-2">
               {stats.by_language.map((l) => {
@@ -124,7 +139,7 @@ export default function Dashboard({ goto }: { goto: (p: "record") => void }) {
         </Card>
       </div>
 
-      <Card title="Latest records" pad={false}>
+      <Card title="Latest records">
         <ul>
           {stats.recent.map((r) => (
             <li key={r.id} className="border-t first:border-t-0 px-5 py-3" style={{ borderColor: "var(--border)" }}>

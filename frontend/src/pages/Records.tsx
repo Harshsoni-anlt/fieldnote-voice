@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type Form, type RecordSummary } from "../api";
-import { Button, Card, Empty, ErrorNote, QualityBadge, Spinner } from "../components/ui";
+import { Button, Section as Card, Empty, ErrorNote, QualityBadge, Spinner } from "../components/ui";
 
 export default function Records() {
   const [rows, setRows] = useState<RecordSummary[] | null>(null);
@@ -97,7 +97,7 @@ export default function Records() {
           <Empty title="Nothing saved yet" body="Record a note and save it, and it will show up here." />
         </Card>
       ) : (
-        <Card pad={false}>
+        <Card>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

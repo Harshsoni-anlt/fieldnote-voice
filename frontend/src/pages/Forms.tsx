@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, KIND_LABEL, type Form, type FormField, type Kind } from "../api";
 import {
   Button,
-  Card,
+  Section as Card,
   Empty,
   ErrorNote,
   Field,
@@ -124,7 +124,7 @@ export default function Forms() {
       {error && <ErrorNote onDismiss={() => setError("")}>{error}</ErrorNote>}
 
       {draft && (
-        <Card title={draft.id ? "Edit form" : "New form"} className="fade-up">
+        <Card title={draft.id ? "Edit form" : "New form"}>
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Name">
               <input
@@ -192,7 +192,6 @@ export default function Forms() {
                     <input
                       value={f.hint ?? ""}
                       onChange={(e) => setField(i, { hint: e.target.value })}
-                      className={`${inputClass} text-xs`}
                       style={inputStyle}
                       placeholder="Optional hint for the model, e.g. often spoken letter by letter"
                     />
@@ -204,7 +203,6 @@ export default function Forms() {
                             options: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
                           })
                         }
-                        className={`${inputClass} text-xs`}
                         style={inputStyle}
                         placeholder="low, medium, high, critical"
                       />
@@ -264,8 +262,7 @@ export default function Forms() {
             <Card
               key={f.id}
               title={f.name}
-              subtitle={f.description || undefined}
-              actions={
+              aside={
                 <div className="flex gap-1">
                   <Button size="sm" variant="ghost" onClick={() => edit(f)}>
                     Edit
@@ -276,6 +273,11 @@ export default function Forms() {
                 </div>
               }
             >
+              {f.description && (
+                <p className="text-xs mb-3 leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+                  {f.description}
+                </p>
+              )}
               <ul className="space-y-1.5">
                 {f.fields.map((x) => (
                   <li key={x.id} className="flex items-center gap-2 text-xs">
