@@ -113,8 +113,8 @@ export default function Landing({ onLaunch }: { onLaunch: () => void }) {
         @keyframes drift { 0%,100%{transform:translate3d(0,0,0)} 50%{transform:translate3d(0,-16px,0)} }
         .mesh::before,.mesh::after{content:"";position:absolute;border-radius:50%;filter:blur(90px);
           opacity:.28;pointer-events:none;animation:drift 15s ease-in-out infinite}
-        .mesh::before{width:520px;height:520px;left:-140px;top:-180px;background:var(--series-1)}
-        .mesh::after{width:420px;height:420px;right:-120px;top:60px;background:var(--series-3);animation-delay:-7s}
+        .mesh::before{width:560px;height:560px;left:-160px;top:-200px;background:var(--series-1)}
+        .mesh::after{width:440px;height:440px;right:-130px;top:40px;background:var(--series-2);animation-delay:-7s}
         @keyframes bars{0%,100%{height:20%}50%{height:90%}}
       `}</style>
 

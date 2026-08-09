@@ -35,12 +35,23 @@ TARGET_RATE = 16000
 # On the 11 measured conditions: everything scoring 6/6 had a modulation index
 # above 0.470; everything that degraded was below 0.452.
 #
-# This is a COARSE GATE, not a calibrated confidence. Eleven synthetic
-# conditions from one source clip is a thin sample and the margin is ~0.02.
-# It is here to catch "you cannot trust this" — not to grade recordings.
+# This is a COARSE GATE, not a calibrated confidence, and it is deliberately
+# biased toward letting audio through. The two mistakes are not symmetric:
+# wrongly refusing good audio makes the app useless and the person gives up,
+# while wrongly passing degraded audio produces a warning telling them to check
+# every value against the recording — which they can, because each value plays
+# back. So only the cases that collapse entirely (1/6 fields and worse) are
+# blocked; partial degradation warns.
 MOD_UNUSABLE = 0.455
 MOD_POOR = 0.490
 SNR_POOR_DB = 5.0
+# Above this the recording is simply clean and the modulation test does not get
+# a vote. This matters: a real person taps record, pauses, speaks, pauses, then
+# reaches for stop. That silence is not noise, but it dominates the amplitude
+# envelope below 2 Hz and drags the modulation ratio down — a pristine clip with
+# 99 dB SNR and five seconds of trailing silence was being called "too noisy".
+# The gate exists to catch noise. With no noise, there is nothing to catch.
+SNR_CLEAN_DB = 15.0
 # Under this there is not enough envelope to judge modulation — a two-word answer
 # has barely two syllables. Fall back to the SNR estimate rather than failing a
 # short clip for a measurement that cannot be made.
@@ -98,12 +109,34 @@ def estimate_snr(x: np.ndarray, rate: int) -> tuple[float, float]:
     return float(np.clip(snr, -99, 99)), speech
 
 
+def trim_silence(x: np.ndarray, rate: int) -> np.ndarray:
+    """Drop leading and trailing silence, keeping everything in between.
+
+    Only the ends: pauses *within* a note are part of how people speak and
+    removing them would distort the syllable rhythm we are about to measure.
+    """
+    win = max(1, int(rate * 0.02))
+    n = x.size // win
+    if n < 4:
+        return x
+    energy = (x[: n * win].reshape(n, win) ** 2).mean(axis=1)
+    floor = np.percentile(energy, 10)
+    active = np.flatnonzero(energy > max(floor * 6, 1e-9))
+    if active.size < 2:
+        return x
+    a = max(0, (active[0] - 2) * win)
+    b = min(x.size, (active[-1] + 3) * win)
+    return x[a:b]
+
+
 def modulation_index(x: np.ndarray, rate: int) -> float:
     """Share of the amplitude envelope's energy in the 2-16 Hz syllable band.
 
-    This is what still moves when the SNR estimate has saturated, and it is what
-    separates "noisy but readable" from "the model will start inventing".
+    Measured on the speech only. Silence at either end is envelope energy below
+    2 Hz, and leaving it in made the score depend on how long somebody took to
+    press stop rather than on how noisy the room was.
     """
+    x = trim_silence(x, rate)
     win = max(1, int(rate * 0.01))               # 10 ms -> 100 Hz envelope
     n = x.size // win
     if n < 32:
@@ -128,6 +161,9 @@ def inspect(data: bytes) -> AudioInfo:
         quality = "silent"
         warning = ("That recording is silent or almost silent. Check the right "
                    "microphone is selected and that the browser has permission.")
+    elif snr >= SNR_CLEAN_DB:
+        # Demonstrably clean. Nothing to warn about.
+        pass
     elif seconds >= MOD_MIN_SECONDS and mod < MOD_UNUSABLE:
         quality = "unusable"
         warning = ("Too much background noise to trust this. Past this point the "
@@ -203,6 +239,18 @@ if __name__ == "__main__":
     assert noise_only.quality == "unusable", \
         f"pure noise judged {noise_only.quality} (mod {noise_only.modulation})"
     assert "inventing" in noise_only.warning
+
+    # The regression that made the app unusable: somebody taps record, pauses,
+    # speaks, pauses, then reaches for stop. That silence is not noise, but it
+    # dominates the envelope below 2 Hz. A pristine clip was being refused for
+    # "too much background noise" at 99 dB SNR.
+    for lead, tail in ((1, 1), (2, 5), (5, 8)):
+        padded = np.concatenate([np.zeros(rate * lead), speech, np.zeros(rate * tail)])
+        got = inspect(to_wav(padded))
+        assert got.quality == "good", (
+            f"{lead}s lead + {tail}s trailing silence judged {got.quality} "
+            f"(mod {got.modulation}, snr {got.snr_db}) — silence is not noise"
+        )
 
     silent = inspect(to_wav(np.zeros_like(t)))
     assert silent.quality == "silent", silent.quality

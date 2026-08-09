@@ -107,7 +107,7 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={`${base} ${sizing} hover:opacity-85`}
-      style={{ ...styles[variant], outlineColor: "var(--series-1)" }}
+      style={{ ...styles[variant], outlineColor: "var(--series-1)", borderRadius: 10 }}
     >
       {children}
     </button>
