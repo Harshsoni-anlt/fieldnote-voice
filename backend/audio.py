@@ -183,6 +183,23 @@ def inspect(data: bytes) -> AudioInfo:
                      modulation=round(mod, 4), quality=quality, warning=warning)
 
 
+def peaks(data: bytes, buckets: int = 400) -> list[float]:
+    """Downsampled peak envelope for drawing a waveform, normalised to 0..1.
+
+    Peaks rather than RMS: peaks keep the shape of speech legible at small
+    sizes, where an RMS envelope flattens into a sausage.
+    """
+    x, _ = read_wav(data)
+    if x.size == 0:
+        return []
+    n = min(buckets, max(1, x.size))
+    edges = np.linspace(0, x.size, n + 1).astype(int)
+    out = np.array([np.abs(x[a:b]).max() if b > a else 0.0
+                    for a, b in zip(edges[:-1], edges[1:])])
+    top = out.max()
+    return (out / top).round(3).tolist() if top > 0 else out.tolist()
+
+
 def slice_wav(data: bytes, start_s: float, end_s: float, pad_s: float = 0.25) -> bytes:
     """Cut out one field's window, so a person can hear just that phrase.
 

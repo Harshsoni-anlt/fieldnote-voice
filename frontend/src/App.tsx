@@ -7,13 +7,19 @@ import Records from "./pages/Records";
 import Landing from "./pages/Landing";
 import { ErrorNote } from "./components/ui";
 
-type Page = "landing" | "record" | "dashboard" | "forms" | "records";
+type Page = "landing" | "record" | "records" | "forms" | "dashboard";
 
-const NAV: { id: Page; label: string; icon: string }[] = [
-  { id: "record", label: "Record", icon: "M12 5a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-5 0v-4A2.5 2.5 0 0 1 12 5m5 6.5a5 5 0 0 1-4 4.9V19h-2v-2.6a5 5 0 0 1-4-4.9z" },
-  { id: "records", label: "Records", icon: "M4 4h16v3H4zm0 5h16v3H4zm0 5h10v3H4z" },
-  { id: "forms", label: "Forms", icon: "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" },
-  { id: "dashboard", label: "Dashboard", icon: "M3 13h4v8H3zM10 3h4v18h-4zM17 9h4v12h-4z" },
+/**
+ * No sidebar. A left rail full of sections is dashboard furniture — it suits
+ * someone monitoring many things at once. This app does one thing, for someone
+ * who is standing up and probably wearing gloves, so the chrome is a single
+ * slim bar and the screen belongs to the note.
+ */
+const NAV: { id: Page; label: string }[] = [
+  { id: "record", label: "Record" },
+  { id: "records", label: "Notes" },
+  { id: "forms", label: "Forms" },
+  { id: "dashboard", label: "Quality" },
 ];
 
 function useTheme() {
@@ -55,71 +61,68 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-full">
-      <nav className="w-56 shrink-0 border-r flex flex-col"
-           style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
-        <div className="px-5 py-5">
-          <button onClick={() => setPage("landing")}
-                  className="flex items-center gap-2 text-left hover:opacity-75 transition-opacity">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--series-1)" aria-hidden>
-              <path d="M12 5a2.5 2.5 0 0 1 2.5 2.5v4a2.5 2.5 0 0 1-5 0v-4A2.5 2.5 0 0 1 12 5m5 6.5a5 5 0 0 1-4 4.9V19h-2v-2.6a5 5 0 0 1-4-4.9z" />
-            </svg>
+    <div className="h-full overflow-y-auto" style={{ background: "var(--plane)" }}>
+      <header
+        className="sticky top-0 z-20 border-b backdrop-blur-md"
+        style={{ borderColor: "var(--border)", background: "color-mix(in srgb, var(--plane) 86%, transparent)" }}
+      >
+        <div className="max-w-3xl mx-auto px-5 h-14 flex items-center gap-4">
+          <button
+            onClick={() => setPage("landing")}
+            className="flex items-center gap-2 hover:opacity-75 transition-opacity shrink-0"
+            title="Back to the overview"
+          >
+            {/* The waveform mark — this product's signature, not a play triangle. */}
+            <span className="flex items-end gap-[2px] h-4" aria-hidden>
+              {[0.5, 1, 0.65, 0.9, 0.4].map((h, i) => (
+                <span key={i} className="w-[3px] rounded-full"
+                      style={{ height: `${h * 100}%`, background: "var(--series-1)" }} />
+              ))}
+            </span>
             <span className="font-semibold text-sm tracking-tight">FieldNote</span>
           </button>
-          <p className="text-[11px] mt-1.5 leading-snug" style={{ color: "var(--ink-muted)" }}>
-            Speak the note. Get the record.
-          </p>
-        </div>
 
-        <ul className="px-2.5 flex-1 space-y-0.5">
-          {NAV.map((n) => (
-            <li key={n.id}>
-              <button onClick={() => setPage(n.id)}
-                      aria-current={page === n.id ? "page" : undefined}
-                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm transition-colors"
-                      style={{
-                        background: page === n.id ? "var(--surface-2)" : "transparent",
-                        color: page === n.id ? "var(--ink)" : "var(--ink-2)",
-                        fontWeight: page === n.id ? 600 : 400,
-                      }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                  <path d={n.icon} />
-                </svg>
+          <nav className="flex items-center gap-1 ml-auto">
+            {NAV.map((n) => (
+              <button
+                key={n.id}
+                onClick={() => setPage(n.id)}
+                aria-current={page === n.id ? "page" : undefined}
+                className="text-xs px-3 py-1.5 rounded-lg transition-colors"
+                style={{
+                  background: page === n.id ? "var(--surface-2)" : "transparent",
+                  color: page === n.id ? "var(--ink)" : "var(--ink-muted)",
+                  fontWeight: page === n.id ? 600 : 400,
+                }}
+              >
                 {n.label}
               </button>
-            </li>
-          ))}
-        </ul>
-
-        <div className="px-4 py-4 border-t space-y-3" style={{ borderColor: "var(--border)" }}>
-          {health && (
-            <div className="text-[11px] leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full"
-                      style={{ background: health.status === "ok" ? "var(--good)" : "var(--sev-medium)" }} />
-                {health.provider} · {health.model}
-              </div>
-            </div>
-          )}
-          <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                  className="text-[11px] hover:opacity-70 transition-opacity"
-                  style={{ color: "var(--ink-muted)" }}>
-            Switch to {theme === "dark" ? "light" : "dark"} theme
-          </button>
+            ))}
+            <button
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              aria-label="Toggle theme"
+              className="ml-1 w-7 h-7 rounded-lg grid place-items-center transition-colors"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" />
+              </svg>
+            </button>
+          </nav>
         </div>
-      </nav>
+      </header>
 
-      <main className="flex-1 overflow-y-auto">
-        <div className="max-w-[1200px] mx-auto px-8 py-7">
-          {health?.status === "needs_key" && (
-            <div className="mb-5"><ErrorNote>{health.detail}</ErrorNote></div>
-          )}
-          <div key={`${page}-${tick}`} className="fade-up">
-            {page === "record" && <Record onSaved={() => { setTick((t) => t + 1); setPage("records"); }} />}
-            {page === "records" && <Records />}
-            {page === "forms" && <Forms />}
-            {page === "dashboard" && <Dashboard goto={setPage} />}
-          </div>
+      {/* One column, centred, generous. The note is the content; nothing competes. */}
+      <main className="max-w-3xl mx-auto px-5 py-8">
+        {health?.status === "needs_key" && (
+          <div className="mb-6"><ErrorNote>{health.detail}</ErrorNote></div>
+        )}
+        <div key={`${page}-${tick}`} className="fade-up">
+          {page === "record" && <Record onSaved={() => { setTick((t) => t + 1); setPage("records"); }} />}
+          {page === "records" && <Records />}
+          {page === "forms" && <Forms />}
+          {page === "dashboard" && <Dashboard goto={setPage} />}
         </div>
       </main>
     </div>

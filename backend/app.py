@@ -220,6 +220,16 @@ async def upload_recording(file: UploadFile = File(...)) -> dict:
     return out
 
 
+@app.get("/api/recordings/{rec_id}/peaks")
+def recording_peaks(rec_id: int, buckets: int = Query(400, ge=40, le=2000)) -> dict:
+    """Waveform shape, so the UI can pin each field to where it was spoken."""
+    r = db.one("SELECT stored_path, seconds FROM recordings WHERE id=?", (rec_id,))
+    if not r or not Path(r["stored_path"]).exists():
+        raise HTTPException(404, "No such recording")
+    return {"seconds": r["seconds"],
+            "peaks": audio.peaks(Path(r["stored_path"]).read_bytes(), buckets)}
+
+
 @app.get("/api/recordings/{rec_id}/audio")
 def recording_audio(rec_id: int, start_s: float | None = None, end_s: float | None = None):
     """The whole recording, or just the window one field was heard in."""

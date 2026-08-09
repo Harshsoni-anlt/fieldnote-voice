@@ -149,6 +149,7 @@ export const api = {
   extract: (recording_id: number, form_id: number) =>
     req<FieldRecord>("/extract", { method: "POST", body: JSON.stringify({ recording_id, form_id }) }),
 
+  peaks: (recId: number) => req<{ seconds: number; peaks: number[] }>(`/recordings/${recId}/peaks`),
   record: (id: number) => req<FieldRecord>(`/records/${id}`),
   saveRecord: (id: number, values: { field_id: number; value: string }[], status: "draft" | "saved") =>
     req<FieldRecord>(`/records/${id}`, { method: "PUT", body: JSON.stringify({ values, status }) }),

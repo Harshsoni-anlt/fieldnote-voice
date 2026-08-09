@@ -8,6 +8,7 @@ import {
   type RecordValue,
 } from "../api";
 import { mmss, startRecording, toWav, type Recorder } from "../audio";
+import Waveform, { type Span } from "../components/Waveform";
 import {
   Button,
   Card,
@@ -336,138 +337,213 @@ function Review({
   onDiscard: () => void;
 }) {
   const [playing, setPlaying] = useState<number | null>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const [peaks, setPeaks] = useState<number[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  /** Play just the seconds this value was heard in — the point of the whole thing. */
+  useEffect(() => {
+    api.peaks(recording.id).then((p) => setPeaks(p.peaks)).catch(() => setPeaks([]));
+    return () => audioRef.current?.pause();
+  }, [recording.id]);
+
+  /** Play just the seconds this value was heard in — the point of the product. */
   const play = (v: RecordValue) => {
+    if (!v.heard) return;
     audioRef.current?.pause();
     const a = new Audio(audioUrl(recording.id, v.start_s, v.end_s));
     audioRef.current = a;
     setPlaying(v.field_id);
+    setActive(v.field_id);
     a.onended = () => setPlaying(null);
     a.play().catch(() => setPlaying(null));
   };
 
+  const spans: Span[] = record.values.map((v) => ({
+    id: v.field_id,
+    label: v.label,
+    start: v.start_s,
+    end: v.end_s,
+    heard: v.heard,
+  }));
+  const byField = new Map(record.values.map((v) => [v.field_id, v]));
   const missing = record.values.filter((v) => v.required && !(edits[v.field_id] ?? "").trim());
 
   return (
-    <div className="space-y-5">
-      <Card
-        title="Check it, then save"
-        subtitle="Every value says where it was heard. Play it and correct anything that is wrong."
-        actions={<QualityBadge quality={recording.quality} small />}
+    <div className="space-y-6">
+      {/* ---- The audio is the structure, not a footnote ---- */}
+      <section
+        className="rounded-2xl border px-5 pt-5 pb-4"
+        style={{ borderColor: "var(--border)", background: "var(--surface)" }}
       >
+        <div className="flex items-baseline justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-sm font-semibold">What you said</h2>
+            <p className="text-xs mt-0.5" style={{ color: "var(--ink-muted)" }}>
+              Every field is pinned to the moment it was spoken. Click the wave to hear it.
+            </p>
+          </div>
+          <QualityBadge quality={recording.quality} small />
+        </div>
+
+        <Waveform
+          peaks={peaks}
+          seconds={recording.seconds}
+          spans={spans}
+          activeId={active}
+          playingId={playing}
+          onPick={(id) => {
+            const v = byField.get(id);
+            if (v) play(v);
+          }}
+        />
+
         {recording.warning && (
-          <p className="text-xs mb-4 leading-relaxed" style={{ color: "var(--sev-medium)" }}>
+          <p className="text-xs mt-3 leading-relaxed" style={{ color: "var(--sev-medium)" }}>
             {recording.warning}
           </p>
         )}
 
-        <div className="space-y-3">
-          {record.values.map((v) => (
-            <div
-              key={v.id}
-              className="grid sm:grid-cols-[190px_1fr_auto] gap-3 items-start rounded-lg px-3 py-2.5"
-              style={{ background: "var(--surface-2)" }}
-            >
-              <div className="pt-2">
-                <div className="text-xs font-medium">
-                  {v.label}
-                  {v.required ? <span style={{ color: "var(--sev-critical)" }}> *</span> : null}
-                </div>
-                <div className="text-[11px] mt-0.5" style={{ color: "var(--ink-muted)" }}>
-                  {v.heard ? (
-                    <>
-                      heard at {v.start_s.toFixed(1)}s · {Math.round(v.confidence * 100)}%
-                    </>
-                  ) : (
-                    "not mentioned"
-                  )}
-                </div>
-              </div>
-
-              {v.kind === "choice" && v.options ? (
-                <select
-                  value={edits[v.field_id] ?? ""}
-                  onChange={(e) => setEdits({ ...edits, [v.field_id]: e.target.value })}
-                  className={inputClass}
-                  style={inputStyle}
-                >
-                  <option value="">—</option>
-                  {v.options.map((o) => (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
-                  ))}
-                </select>
-              ) : v.kind === "bool" ? (
-                <select
-                  value={edits[v.field_id] ?? ""}
-                  onChange={(e) => setEdits({ ...edits, [v.field_id]: e.target.value })}
-                  className={inputClass}
-                  style={inputStyle}
-                >
-                  <option value="">—</option>
-                  <option value="true">Yes</option>
-                  <option value="false">No</option>
-                </select>
-              ) : (
-                <input
-                  value={edits[v.field_id] ?? ""}
-                  onChange={(e) => setEdits({ ...edits, [v.field_id]: e.target.value })}
-                  placeholder={v.heard ? "" : "Not mentioned in the note"}
-                  className={inputClass}
-                  style={inputStyle}
-                />
-              )}
-
-              <button
-                onClick={() => play(v)}
-                disabled={!v.heard}
-                title={v.heard ? "Play the moment this was heard" : "Nothing was heard for this field"}
-                className="mt-0.5 w-9 h-9 rounded-lg grid place-items-center transition-colors disabled:opacity-25"
-                style={{ background: "var(--surface)", color: "var(--ink-2)" }}
-              >
-                {playing === v.field_id ? (
-                  <span className="w-2.5 h-2.5 rounded-[2px]" style={{ background: "var(--series-1)" }} />
-                ) : (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                )}
-              </button>
-            </div>
-          ))}
+        <p className="text-sm mt-4 leading-relaxed" style={{ color: "var(--ink-2)" }}>
+          {record.transcript}
+        </p>
+        <div
+          className="flex items-center gap-3 mt-3 pt-3 border-t text-[11px]"
+          style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
+        >
+          <span>{record.language}</span>
+          <span>·</span>
+          <span className="tnum">{recording.seconds}s</span>
+          <span>·</span>
+          <span className="tnum">{record.tokens} tokens</span>
+          <audio controls src={audioUrl(recording.id)} className="ml-auto h-7" style={{ maxWidth: 220 }} />
         </div>
+      </section>
+
+      {/* ---- The record itself ---- */}
+      <section>
+        <div className="flex items-baseline justify-between gap-3 mb-3">
+          <h2 className="text-sm font-semibold">The record</h2>
+          <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
+            Correct anything that is wrong
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          {record.values.map((v) => {
+            const on = active === v.field_id;
+            return (
+              <div
+                key={v.id}
+                onMouseEnter={() => setActive(v.field_id)}
+                onMouseLeave={() => setActive(null)}
+                className="rounded-xl border px-4 py-3 transition-colors"
+                style={{
+                  borderColor: on ? "var(--series-1)" : "var(--border)",
+                  background: "var(--surface)",
+                }}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-xs font-medium">{v.label}</span>
+                  {!!v.required && (
+                    <span className="text-[10px]" style={{ color: "var(--sev-critical)" }}>
+                      required
+                    </span>
+                  )}
+                  <span className="ml-auto flex items-center gap-2">
+                    {v.heard ? (
+                      <>
+                        <span className="text-[11px] tnum" style={{ color: "var(--ink-muted)" }}>
+                          {v.start_s.toFixed(1)}s · {Math.round(v.confidence * 100)}%
+                        </span>
+                        <button
+                          onClick={() => play(v)}
+                          title={`Play the moment "${v.label}" was heard`}
+                          aria-label={`Play the audio for ${v.label}`}
+                          className="w-7 h-7 rounded-lg grid place-items-center transition-colors"
+                          style={{
+                            background: playing === v.field_id ? "var(--series-1)" : "var(--surface-2)",
+                            color: playing === v.field_id ? "#04201c" : "var(--ink-2)",
+                          }}
+                        >
+                          {playing === v.field_id ? (
+                            <span className="w-2 h-2 rounded-[2px]" style={{ background: "#04201c" }} />
+                          ) : (
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                              <path d="M8 5v14l11-7z" />
+                            </svg>
+                          )}
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                        not mentioned
+                      </span>
+                    )}
+                  </span>
+                </div>
+
+                {v.kind === "choice" && v.options ? (
+                  <select
+                    value={edits[v.field_id] ?? ""}
+                    onChange={(e) => setEdits({ ...edits, [v.field_id]: e.target.value })}
+                    className={inputClass}
+                    style={inputStyle}
+                  >
+                    <option value="">—</option>
+                    {v.options.map((o) => (
+                      <option key={o} value={o}>{o}</option>
+                    ))}
+                  </select>
+                ) : v.kind === "bool" ? (
+                  <select
+                    value={edits[v.field_id] ?? ""}
+                    onChange={(e) => setEdits({ ...edits, [v.field_id]: e.target.value })}
+                    className={inputClass}
+                    style={inputStyle}
+                  >
+                    <option value="">—</option>
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                  </select>
+                ) : (
+                  <input
+                    value={edits[v.field_id] ?? ""}
+                    onChange={(e) => setEdits({ ...edits, [v.field_id]: e.target.value })}
+                    placeholder={v.heard ? "" : "Not mentioned in the note"}
+                    className={inputClass}
+                    style={inputStyle}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {record.unmatched && (
+          <div
+            className="rounded-xl border px-4 py-3 mt-2"
+            style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}
+          >
+            <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: "var(--ink-muted)" }}>
+              Said, but no field asked for it
+            </div>
+            <p className="text-sm leading-relaxed">{record.unmatched}</p>
+          </div>
+        )}
 
         <div className="flex items-center gap-2 mt-5 flex-wrap">
           <Button variant="primary" onClick={() => onSave("saved")} disabled={missing.length > 0}>
             Save record
           </Button>
           <Button onClick={() => onSave("draft")}>Keep as draft</Button>
-          <Button variant="ghost" onClick={onDiscard}>
-            Discard
-          </Button>
+          <Button variant="ghost" onClick={onDiscard}>Discard</Button>
           {missing.length > 0 && (
             <span className="text-xs" style={{ color: "var(--sev-medium)" }}>
               Still needed: {missing.map((m) => m.label).join(", ")}
             </span>
           )}
         </div>
-      </Card>
-
-      <Card title="What was said" subtitle={`${record.language || "unknown"} · ${recording.seconds}s · ${record.tokens} tokens`}>
-        <audio controls src={audioUrl(recording.id)} className="w-full mb-3" />
-        <p className="text-sm leading-relaxed whitespace-pre-wrap">{record.transcript}</p>
-        {record.unmatched && (
-          <div className="mt-4 pt-3 border-t" style={{ borderColor: "var(--border)" }}>
-            <div className="text-[11px] uppercase tracking-wider mb-1" style={{ color: "var(--ink-muted)" }}>
-              Said, but no field asked for it
-            </div>
-            <p className="text-sm leading-relaxed">{record.unmatched}</p>
-          </div>
-        )}
-      </Card>
+      </section>
     </div>
   );
 }
