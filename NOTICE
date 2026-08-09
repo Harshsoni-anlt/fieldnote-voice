@@ -1,0 +1,36 @@
+FieldNote
+Copyright 2026 Harsh Soni
+
+This product includes software developed by Harsh Soni.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+--------------------------------------------------------------------------------
+Third-party services
+--------------------------------------------------------------------------------
+
+  Google Gemini API — used for speech transcription and structured extraction in
+  a single call. Subject to Google's own terms; this project neither
+  redistributes nor includes any Google model weights.
+
+--------------------------------------------------------------------------------
+Sample audio
+--------------------------------------------------------------------------------
+
+  data/sample/*.wav were generated locally with the macOS `say` command for
+  testing. They contain no recording of any real person.
+
+--------------------------------------------------------------------------------
+Third-party libraries
+--------------------------------------------------------------------------------
+
+  FastAPI            MIT
+  Uvicorn            BSD-3-Clause
+  NumPy              BSD-3-Clause
+  httpx              BSD-3-Clause
+  Pydantic           MIT
+  python-dotenv      BSD-3-Clause
+  React              MIT
+  Vite               MIT
+  Tailwind CSS       MIT
+
+Full license texts ship with each package in its distribution.
