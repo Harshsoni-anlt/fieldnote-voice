@@ -1,14 +1,61 @@
 # FieldNote
 
-**Speak the note. Get the record.** Runs on a laptop, costs nothing.
+**Speak the note. Get the record.**
+
+FieldNote turns a spoken field note into a structured record, using fields you
+define. It runs on your laptop and you use it in the browser. The audio goes to
+the Gemini API, where one call transcribes it and fills the form.
+
+Every value comes back with the start and end time it was heard at, and a click
+plays those seconds back so you can check it.
+
+A worked example with its field table is [further down](#you-define-the-fields).
+
+## Run it
+
+Needs Python 3.11 or newer, Node.js 18, 20 or 22+, and a Gemini API key.
+`run.sh` is a bash script, run so far only on macOS.
+
+```bash
+git clone https://github.com/Harshsoni-anlt/fieldnote-voice
+cd fieldnote-voice
+cp .env.example .env        # add a Gemini API key (free tier, no card when I set this up): https://aistudio.google.com/apikey
+./run.sh
+```
+
+`run.sh` creates the virtualenv, installs both sides on first run, and starts
+the API on port 8001 and the UI on port 5174. Put the key in `.env` before
+running. If you add it later, stop `run.sh` and start it again.
+
+Open <http://localhost:5174>. With a key set, the first start sends the bundled
+sample note (`data/sample/note.wav`) through the first built-in form, one API
+call, so a filled record shows up on the dashboard a few seconds after the
+first start. After that, pick a form or build your own, record or upload a
+note, check each value against its audio, and save. Records export as CSV or
+JSON.
+
+## Measured limits
+
+- **Scope.** It does not run offline: `PROVIDER=ollama` returns an error.
+  Single user, SQLite, no auth.
+- **Noise.** No dB limit is stated for noise. The noise results, and the spread
+  of the local noise check over 20 draws of the noise, are in
+  [How noisy can it be before it stops working?](#how-noisy-can-it-be-before-it-stops-working).
+  They come from one note in a synthetic voice. No real speaker has been
+  tested.
+- **Refusals.** A local check runs before any API call. It refuses a silent
+  recording and any recording it classes as unusable. The
+  [offline tests](#tests) check that a silent recording is refused and that
+  noise with no speech in it is classed unusable. They need no key.
+
+---
+
+## Why this exists
 
 The person who knows what happened is standing in front of it with gloves on,
 hands dirty, halfway up a ladder. The system that needs the information wants it
 typed into a form. So it gets typed later from memory, badly — or it stays a
 voice note in a group chat that nobody can search.
-
-Define the fields you want captured. Speak. Every value comes back with the
-audio it was heard in, so you can check it in two seconds.
 
 ---
 
@@ -184,20 +231,7 @@ python scripts/robustness.py            # the full sweep: needs a Gemini key, 13
 python scripts/robustness.py --quick    # three conditions: needs a key, 3 API calls
 ```
 
-## Quickstart
-
-```bash
-git clone https://github.com/Harshsoni-anlt/fieldnote-voice
-cd fieldnote-voice
-cp .env.example .env        # add a free Gemini key: https://aistudio.google.com/apikey
-./run.sh
-```
-
-Open <http://localhost:5174>. A note is already read and waiting, so the app
-shows the product working before you set anything up.
-
-Needs Python ≥ 3.11 and Node ≥ 18; `run.sh` creates the virtualenv and installs
-both sides on first run.
+## Setup notes
 
 **Browsers only allow microphone access on `localhost` or over HTTPS.** That is
 a browser rule, not a limitation of this app — `http://localhost:5174` works,
@@ -252,7 +286,8 @@ python -m backend.extract    # runtime schema, prompt, coercion
 python tests/test_api.py     # API surface, refusals, export routes
 ```
 
-None need an API key or a network.
+None need an API key or a network. Run them with the virtualenv that `run.sh`
+creates (`source .venv/bin/activate`).
 
 ## Independent by design
 
