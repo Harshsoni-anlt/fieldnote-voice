@@ -237,34 +237,35 @@ function Noise() {
           How noisy can it get<br />before it stops working?
         </h2>
         <p className="mt-4 text-sm leading-relaxed max-w-xl" style={{ color: "var(--ink-2)" }}>
-          Measured, not assumed. A known note was degraded with machinery-style noise, a
-          reverberant room, phone-band limiting and clipping, then read again.
+          Measured once, on one synthetic clip. A known note was degraded with pink noise,
+          phone-band limiting and clipping, then read again.
         </p>
 
         <div className="mt-10 grid sm:grid-cols-2 gap-x-12 gap-y-8">
           <div>
             <div className="text-[2.5rem] font-semibold leading-none tracking-tight"
-                 style={{ color: "var(--series-1)" }}>−5 dB</div>
+                 style={{ color: "var(--series-1)" }}>1 clip</div>
             <p className="text-sm mt-3 leading-relaxed" style={{ color: "var(--ink-2)" }}>
-              Noise <em>louder</em> than the speech, with reverb and band-limiting stacked on
-              top, and it still filled all six fields. That is standing next to running machinery.
+              One run per condition, so no noise limit is claimed. In the heaviest noise that
+              still returned words there was no error: “Aisle four, bay seven” came back as
+              “the hall”.
             </p>
           </div>
           <div>
             <div className="text-[2.5rem] font-semibold leading-none tracking-tight"
-                 style={{ color: "var(--sev-critical)" }}>−10 dB</div>
+                 style={{ color: "var(--sev-critical)" }}>20 draws</div>
             <p className="text-sm mt-3 leading-relaxed" style={{ color: "var(--ink-2)" }}>
-              One field of six, and the failure is the dangerous kind — it doesn’t error, it
-              invents. “Aisle four, bay seven” came back as “apartment 4 day care”, said just
-              as confidently.
+              The local check, run on 20 draws of the same noise. With noise <em>louder</em> than
+              the speech it refused 12 of 20. Louder still, it let 6 of 20 through. It is
+              coarse.
             </p>
           </div>
         </div>
 
         <p className="mt-10 text-sm leading-relaxed max-w-2xl pt-8 border-t"
            style={{ borderColor: "var(--border)", color: "var(--ink-2)" }}>
-          Which is why it checks the noise floor before sending anything, and refuses a
-          recording it can’t read rather than guessing at it.
+          Which is why it checks the noise before sending anything, and refuses a recording
+          that fails. Every score and the 20-draw spread are in the README.
         </p>
       </div>
     </section>
