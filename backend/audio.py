@@ -5,11 +5,16 @@ Decoding happens in the browser (`AudioContext` handles mp3, m4a, webm, wav and
 hands back 16 kHz mono WAV), so the server never needs a codec. That keeps the
 install to four packages and means there is no ffmpeg step to explain.
 
-The one thing worth doing here is the noise check. Measured on this pipeline,
-extraction is reliable down to about −5 dB SNR and starts *inventing* below
-−10 dB: "aisle four, bay seven" came back as "apartment 4 day care" with full
-confidence. A tool that guesses at that point is worse than one that says it
+The one thing worth doing here is the noise check. In the saved sweep
+(docs/robustness-results.json: one synthetic clip, one draw of the noise, one
+run per condition) the model filled all six fields at −5 dB SNR and returned
+invented values with no error at −10 dB: "aisle four, bay seven" came back as
+"the hall". A tool that guesses at that point is worse than one that says it
 cannot hear.
+
+This check is not a dB threshold. Over 20 other draws of the same noise its
+verdict goes both ways at −5 dB and at −10 dB
+(docs/robustness-gate-spread.txt).
 """
 
 from __future__ import annotations
@@ -26,22 +31,25 @@ TARGET_RATE = 16000
 # re-measures extraction. Two signals, because one was not enough:
 #
 #   * A percentile SNR estimate separates quiet rooms from loud ones, but it
-#     could NOT tell -5 dB (extracts 6/6) from -10 dB (extracts 1/6) — both
-#     land near 0 on its scale. That is precisely the boundary that matters.
+#     could NOT tell the -5 dB clip (all six fields right) from the -10 dB
+#     clip (invented values): both land near 0 on its scale.
 #   * Speech amplitude-modulates at the syllable rate, roughly 2-16 Hz.
 #     Broadband noise does not. How much envelope energy sits in that band
 #     tracks extraction quality where the SNR estimate goes flat.
 #
-# On the 11 measured conditions: everything scoring 6/6 had a modulation index
-# above 0.470; everything that degraded was below 0.452.
+# The two cut-offs below were set on one clip with one draw of the noise: its
+# -5 dB version has a modulation index of 0.475 and its -10 dB version 0.4415.
+# With other draws of the same noise the index at either level falls on both
+# sides of the cut-off (python scripts/robustness.py --gate-spread), so the
+# cut-off does not separate noise levels by dB.
 #
 # This is a COARSE GATE, not a calibrated confidence, and it is deliberately
 # biased toward letting audio through. The two mistakes are not symmetric:
 # wrongly refusing good audio makes the app useless and the person gives up,
 # while wrongly passing degraded audio produces a warning telling them to check
 # every value against the recording — which they can, because each value plays
-# back. So only the cases that collapse entirely (1/6 fields and worse) are
-# blocked; partial degradation warns.
+# back. The intent is to block only audio that collapses entirely and to warn
+# on partial degradation.
 MOD_UNUSABLE = 0.455
 MOD_POOR = 0.490
 SNR_POOR_DB = 5.0
