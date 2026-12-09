@@ -184,7 +184,6 @@ def main() -> None:
         try:
             from dotenv import load_dotenv
             load_dotenv(ROOT / ".env")
-            load_dotenv(ROOT.parent / ".env")
             key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
         except ImportError:
             pass
