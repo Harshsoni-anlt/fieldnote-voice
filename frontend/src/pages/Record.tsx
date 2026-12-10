@@ -254,7 +254,7 @@ function Review({ record, recording, edits, setEdits, onSave, onDiscard }: {
                   {v.label}{!!v.required && <span style={{ color: "var(--sev-critical)" }}> *</span>}
                 </div>
                 <div className="text-[10px] mt-0.5 tnum" style={{ color: "var(--ink-muted)" }}>
-                  {v.heard ? `${v.start_s.toFixed(1)}s · ${Math.round(v.confidence * 100)}%` : "not mentioned"}
+                  {v.heard ? `${v.start_s.toFixed(1)}s · ${Math.round(v.confidence * 100)}%` : "not heard"}
                 </div>
               </div>
 
@@ -271,7 +271,7 @@ function Review({ record, recording, edits, setEdits, onSave, onDiscard }: {
                 </select>
               ) : (
                 <input value={edits[v.field_id] ?? ""} className={inputClass} style={inputStyle}
-                       placeholder={v.heard ? "" : "Not mentioned"}
+                       placeholder={v.heard ? "" : "Not heard"}
                        onChange={(e) => setEdits({ ...edits, [v.field_id]: e.target.value })} />
               )}
 

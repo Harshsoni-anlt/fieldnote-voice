@@ -116,7 +116,7 @@ def main() -> None:
 
             async def fake_model(*a):
                 calls.append(a)
-                raise RuntimeError("stop here")  # the seed logs this and starts empty
+                return {"id": -1, "values": []}  # nothing to mark saved
 
             saved = server._sample_wav, server._run_extraction
             server._sample_wav, server._run_extraction = (lambda: wav), fake_model
@@ -126,7 +126,18 @@ def main() -> None:
                 server._sample_wav, server._run_extraction = saved
             return len(calls)
 
+        noise = io.BytesIO()
+        with wave.open(noise, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(16000)
+            x = np.random.default_rng(0).standard_normal(48000) * 0.3
+            w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+        rows = server.db.one("SELECT COUNT(*) AS n FROM recordings")["n"]
         assert seed_calls(wav_bytes(speechlike=False)) == 0, "the seed sent audio the check refuses"
+        assert seed_calls(noise.getvalue()) == 0, "the seed sent audio the check calls unusable"
+        assert server.db.one("SELECT COUNT(*) AS n FROM recordings")["n"] == rows, "a refused seed wrote a recording"
+        assert not list(Path(server.config.UPLOAD_DIR).glob("demo-*.wav")), "a refused seed wrote a file"
         assert seed_calls(wav_bytes()) == 1, "the seed no longer reaches the model on good audio"
 
         assert c.post("/api/recordings",

@@ -22,8 +22,8 @@ CREATE TABLE IF NOT EXISTS forms (
   name        TEXT NOT NULL,
   description TEXT,
   -- Terms this site actually uses: locations, equipment, code prefixes. Passed
-  -- with the audio. Without it "pallet" inside Hindi speech comes back as
-  -- "toilet" — measured, see docs/BRIEF.md.
+  -- with the audio. Without it "pallet" inside Hindi speech came back as
+  -- "toilet" in one test on a synthetic voice (docs/BRIEF.md).
   vocabulary  TEXT,
   builtin     INTEGER NOT NULL DEFAULT 0,
   created_at  TEXT NOT NULL DEFAULT (datetime('now'))

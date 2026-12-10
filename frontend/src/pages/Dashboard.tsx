@@ -85,7 +85,7 @@ export default function Dashboard({ goto }: { goto: (p: "record") => void }) {
           accent={stats.correction_rate <= 10 ? "var(--good)" : "var(--sev-medium)"}
         />
         <Stat label="Not heard" value={`${stats.not_heard_rate}%`}
-              hint="Stored empty: the model wasn't sure it heard them" />
+              hint="Fields the model left empty because it wasn't sure it heard them" />
         <Stat label="Records" value={stats.records} hint="Saved and exportable" />
         <Stat label="Tokens" value={stats.tokens.toLocaleString()}
               hint={`${stats.compute_seconds}s of processing`} />

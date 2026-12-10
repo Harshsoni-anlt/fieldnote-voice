@@ -3,8 +3,8 @@
 **Status:** brief written 2 Aug 2026. Core assumptions **already tested against
 a live API**, results below. Ready to build.
 
-The figures in this brief come from runs on 2 Aug 2026 whose output was not saved.
-The README's measured results replace them.
+Unless marked as the 10 December run, the figures here come from runs on 2 Aug 2026
+whose output was not saved. Only the noise results have a saved replacement, in the README.
 
 ---
 
@@ -47,10 +47,10 @@ choice, date, yes/no) and whether it's required. Inspection today, delivery
 exception tomorrow, maintenance log next week — no retraining, no labelled data,
 no developer.
 
-**Every field cites the audio that produced it.** Click a value, hear the two
+**Every field cites the audio the model says produced it.** Click a value, hear the two
 seconds it came from. A supervisor can check the number without listening to the
 whole note. Same principle as the other two projects: the model writes the
-value, the evidence is real.
+value and says where it heard it.
 
 ## Already proven, before writing any product code
 
@@ -85,7 +85,7 @@ it is not in the repo, so treat the windows as the model's estimate.
 
 ### Hinglish: works, and here is the failure mode
 
-Code-mixed Hindi/English transcribes and normalises to English fields correctly.
+On one synthetic clip, code-mixed Hindi/English was transcribed and normalised to English fields.
 But **English loanwords inside Hindi speech are where it breaks** — and that is
 precisely where the domain vocabulary lives:
 
@@ -94,8 +94,8 @@ precisely where the domain vocabulary lives:
 Not a curiosity. Every site's vocabulary is exactly these words — pallet,
 carton, rack, bay, SKU codes — dropped into a sentence in another language.
 
-**Tested mitigation, and it works:** let the form carry a list of expected site
-terms, and pass them with the audio.
+**Tested mitigation, on that one clip:** pass a list of expected site terms with the
+audio. In the app, the form carries them.
 
 | | Result |
 |---|---|
@@ -127,8 +127,8 @@ condition, so it gives no dB level down to which extraction works.
 invents. On the saved −10 dB clip, *"aisle four, bay seven"* came back as *"the
 hall"* in a fluent transcript.
 
-So this is a product requirement, not a footnote: **estimate the noise floor
-locally before sending anything**, and when a recording is below the level where
+So this is a product requirement, not a footnote: **check locally how clearly
+speech stands out from the noise before sending anything**, and when a recording is below the level where
 answers can be trusted, say so plainly and let the person re-record. Cheap
 (numpy, no API call), and it is the audio version of the lesson project 2 learned
 twice — a system that reports false findings is worse than one that finds nothing.

@@ -91,8 +91,8 @@ says where it heard it; the audio is real, and the window is the model's estimat
 
 ## It speaks how your people speak
 
-English, Hindi, or both in one sentence. On one synthetic Hinglish clip, code-mixed
-speech was transcribed and filled English fields correctly.
+English, Hindi, or both in one sentence. On one synthetic Hinglish clip, with the site
+vocabulary below, the location and the issue came back correctly as English fields.
 
 The failure mode worth knowing about is **English loanwords inside Hindi
 speech**, which is exactly where site vocabulary lives:
@@ -264,8 +264,8 @@ WAV and needs seven Python packages, listed in `requirements.txt`.
 ## Honest limitations
 
 - **A model is not a stenographer.** It miscounts, and it is confident when it
-  is wrong. Every value sits beside the audio it came from precisely so a human
-  can check it, and the dashboard measures how often one had to.
+  is wrong. Every value sits beside the audio the model says it came from, so a
+  human can check it, and the dashboard measures how often one had to.
 - **In heavy noise it can invent rather than fail.** On the one measured clip
   and noise draw at −10 dB SNR it returned a wrong location and a wrong
   reference with no error (`gemini-3.5-flash-lite`, 10 December 2026). The

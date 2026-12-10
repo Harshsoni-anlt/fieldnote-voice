@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 /**
  * The spine of the review screen.
  *
- * The whole claim of this product is that every value cites the audio it came
- * from. Rendering that as small grey text ("heard at 1.2s") makes the most
+ * The whole claim of this product is that every value cites the audio the model
+ * says it came from. Rendering that as small grey text ("heard at 1.2s") makes the most
  * important idea the least visible thing on screen. Here the audio *is* the
  * structure: each field is pinned to the moment it was spoken, so the citation
  * is something you see rather than something you read.

@@ -42,7 +42,7 @@ const CLAIMS: [string, string][] = [
   ["Every value cites its audio",
    "Click a value and hear the stretch of audio the model says it came from. That's how somebody checks a number without listening to the whole note."],
   ["It speaks how your people speak",
-   "English, Hindi, or both in one sentence. In one test on a synthetic voice, 'pallet' came back as 'toilet' until the form listed the site's words."],
+   "English, Hindi, or both in one sentence. In one test on a synthetic voice, 'pallet' came back as 'toilet' until the site's words were passed with the audio."],
   ["It checks the noise first",
    "A local check runs before any API call and refuses audio it classes as unusable. It is coarse: on 20 draws at one noise level, it refused some and passed others with a warning."],
   ["The correction rate is measured",

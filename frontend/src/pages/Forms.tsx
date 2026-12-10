@@ -147,7 +147,7 @@ export default function Forms() {
             <div className="md:col-span-2">
               <Field
                 label="Site vocabulary"
-                hint="Words your site actually uses, such as locations, equipment and code prefixes. This is not decoration: in one test on a synthetic voice, 'pallet' spoken inside a Hindi sentence came back as 'toilet' until it was listed here."
+                hint="Words your site actually uses, such as locations, equipment and code prefixes. This is not decoration: in one test on a synthetic voice, 'pallet' spoken inside a Hindi sentence came back as 'toilet' until the site's words were passed with the audio."
               >
                 <textarea
                   value={draft.vocabulary}
