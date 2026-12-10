@@ -40,7 +40,7 @@ const CLAIMS: [string, string][] = [
   ["You define the fields",
    "A name, a type, and whether it's required. Damage report today, delivery exception tomorrow. No retraining, no labelled data, nobody to ask."],
   ["Every value cites its audio",
-   "Click a value and hear the two seconds it came from. That's how somebody checks a number without listening to the whole note."],
+   "Click a value and hear the stretch of audio the model says it came from. That's how somebody checks a number without listening to the whole note."],
   ["It speaks how your people speak",
    "English, Hindi, or both in one sentence. Tell it the words your site uses and 'pallet' stops coming back as 'toilet'."],
   ["It refuses rather than guesses",
@@ -48,7 +48,7 @@ const CLAIMS: [string, string][] = [
   ["The correction rate is measured",
    "Every edit is kept against what the machine first said, so how often a human had to fix it is a number rather than a claim."],
   ["It runs on a laptop, for nothing",
-   "No GPU, no monthly bill, no ffmpeg. The browser handles the audio; the server needs four Python packages."],
+   "No GPU, no monthly bill, no ffmpeg. The browser decodes the audio; the server needs four Python packages."],
 ];
 
 function useReveal<T extends HTMLElement>() {
@@ -188,7 +188,7 @@ export default function Landing({ onLaunch }: { onLaunch: () => void }) {
       {/* ── Claims as type on hairlines, not cards in a grid ──────────── */}
       <Claims />
 
-      {/* ── The one number worth arguing about ────────────────────────── */}
+      {/* ── What the noise sweep measured, and what it does not show ──── */}
       <Noise />
 
       <footer className="px-6 py-16 text-center">
@@ -198,7 +198,7 @@ export default function Landing({ onLaunch }: { onLaunch: () => void }) {
           Open the app
         </button>
         <p className="mt-8 text-[11px]" style={{ color: "var(--ink-muted)" }}>
-          Apache 2.0 · the audio stays on your machine
+          Apache 2.0 · the audio and the form it fills go to the Gemini API
         </p>
       </footer>
     </div>
@@ -238,7 +238,7 @@ function Noise() {
         </h2>
         <p className="mt-4 text-sm leading-relaxed max-w-xl" style={{ color: "var(--ink-2)" }}>
           Measured once, on one synthetic clip. A known note was degraded with pink noise,
-          phone-band limiting and clipping, then read again.
+          a synthetic reverberant room, phone-band limiting and clipping, then read again.
         </p>
 
         <div className="mt-10 grid sm:grid-cols-2 gap-x-12 gap-y-8">
@@ -247,16 +247,17 @@ function Noise() {
                  style={{ color: "var(--series-1)" }}>1 clip</div>
             <p className="text-sm mt-3 leading-relaxed" style={{ color: "var(--ink-2)" }}>
               One run per condition, so no noise limit is claimed. In the heaviest noise that
-              still returned words there was no error: “Aisle four, bay seven” came back as
-              “the hall”.
+              still returned words the model raised no error, and “Aisle four, bay seven” came
+              back as <span className="whitespace-nowrap">“the hall”.</span>
             </p>
           </div>
           <div>
             <div className="text-[2.5rem] font-semibold leading-none tracking-tight"
-                 style={{ color: "var(--sev-critical)" }}>20 draws</div>
+                 style={{ color: "var(--series-1)" }}>20 draws</div>
             <p className="text-sm mt-3 leading-relaxed" style={{ color: "var(--ink-2)" }}>
               The local check, run on 20 draws of the same noise. With noise <em>louder</em> than
-              the speech it refused 12 of 20. Louder still, it let 6 of 20 through. It is
+              the speech it refused <span className="whitespace-nowrap">12 of 20</span>. Louder
+              still, it let <span className="whitespace-nowrap">6 of 20</span> through. It is
               coarse.
             </p>
           </div>
@@ -264,8 +265,8 @@ function Noise() {
 
         <p className="mt-10 text-sm leading-relaxed max-w-2xl pt-8 border-t"
            style={{ borderColor: "var(--border)", color: "var(--ink-2)" }}>
-          Which is why it checks the noise before sending anything, and refuses a recording
-          that fails. Every score and the 20-draw spread are in the README.
+          It runs that check before sending anything, and refuses a recording that fails it.
+          Every score and the <span className="whitespace-nowrap">20-draw</span> spread are in the README.
         </p>
       </div>
     </section>

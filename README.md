@@ -6,8 +6,8 @@ FieldNote turns a spoken field note into a structured record, using fields you
 define. It runs on your laptop and you use it in the browser. The audio goes to
 the Gemini API, where one call transcribes it and fills the form.
 
-Every value comes back with the start and end time it was heard at, and a click
-plays those seconds back so you can check it.
+Every value comes back with the start and end time the model gives for it, and a
+click plays those seconds back so you can check it.
 
 A worked example with its field table is [further down](#you-define-the-fields).
 

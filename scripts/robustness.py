@@ -242,7 +242,7 @@ def selftest() -> None:
         "reference": ["WH4921-B"],
     }
     neither = {
-        "location": ["the hall", "4", "aisle 7, bay 4", ""],
+        "location": ["the hall", "4", "aisle 7, bay 4", "aisle 4, bay 9", ""],
         "issue": ["damaged tile", "pallet"],
         "quantity": ["1", "13", "30"],
         "severity": ["bad", ""],

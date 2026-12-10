@@ -174,7 +174,7 @@ def inspect(data: bytes) -> AudioInfo:
         pass
     elif seconds >= MOD_MIN_SECONDS and mod < MOD_UNUSABLE:
         quality = "unusable"
-        warning = ("Too noisy for a reliable record. Please record again, closer "
+        warning = ("Too noisy for the app's noise check. Please record again, closer "
                    "to the microphone or somewhere quieter.")
     elif (seconds >= MOD_MIN_SECONDS and mod < MOD_POOR) or snr < SNR_POOR_DB:
         quality = "poor"
