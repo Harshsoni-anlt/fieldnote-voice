@@ -1,5 +1,5 @@
-import base64, json, sys
-sys.path.insert(0, "/Users/admin-01/Desktop/Harsh_git and posts/10_repos/video-incident-intel")
+import base64, json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import httpx
 from backend import config
 URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
