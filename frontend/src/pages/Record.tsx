@@ -174,7 +174,7 @@ export default function Record({ onSaved }: { onSaved: () => void }) {
             </div>
             <p className="text-xs mt-4 max-w-xs mx-auto leading-relaxed" style={{ color: "var(--ink-muted)" }}>
               {stage === "checking"
-                ? "Measuring the noise floor before spending anything."
+                ? "Checking how clearly speech stands out from the noise, before any API call."
                 : "Transcribing and filling the form in one pass."}
             </p>
           </div>
@@ -300,7 +300,6 @@ function Review({ record, recording, edits, setEdits, onSave, onDiscard }: {
 
         <div className="flex items-center gap-3 mt-9 flex-wrap">
           <Button variant="primary" onClick={() => onSave("saved")} disabled={missing.length > 0}>Save record</Button>
-          <Button onClick={() => onSave("draft")}>Keep as draft</Button>
           <Button variant="ghost" onClick={onDiscard}>Discard</Button>
           {missing.length > 0 && (
             <span className="text-xs" style={{ color: "var(--sev-medium)" }}>
