@@ -174,14 +174,11 @@ def inspect(data: bytes) -> AudioInfo:
         pass
     elif seconds >= MOD_MIN_SECONDS and mod < MOD_UNUSABLE:
         quality = "unusable"
-        warning = ("Too much background noise to trust this. Past this point the "
-                   "model stops reporting errors and starts inventing plausible "
-                   "values instead — in testing, \"aisle four, bay seven\" came back "
-                   "as \"apartment 4 day care\". Please re-record somewhere quieter.")
+        warning = ("Too noisy for the app's noise check. Please record again, closer "
+                   "to the microphone or somewhere quieter.")
     elif (seconds >= MOD_MIN_SECONDS and mod < MOD_POOR) or snr < SNR_POOR_DB:
         quality = "poor"
-        warning = ("Noisy. It usually still reads correctly at this level, but play "
-                   "back each value against the audio before saving.")
+        warning = "Noisy. Play back each value against the audio before saving."
     elif speech < 0.05:
         quality = "poor"
         warning = "Barely any speech detected — mostly silence or background noise."
@@ -263,7 +260,7 @@ if __name__ == "__main__":
     noise_only = inspect(to_wav(rng.standard_normal(len(t)) * 0.3))
     assert noise_only.quality == "unusable", \
         f"pure noise judged {noise_only.quality} (mod {noise_only.modulation})"
-    assert "inventing" in noise_only.warning
+    assert "Too noisy" in noise_only.warning
 
     # The regression that made the app unusable: somebody taps record, pauses,
     # speaks, pauses, then reaches for stop. That silence is not noise, but it
