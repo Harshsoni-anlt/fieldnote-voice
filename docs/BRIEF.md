@@ -61,7 +61,7 @@ Run against the live API on 2 Aug. Test audio generated locally with macOS
 | A field the note never mentions doesn't get invented | ✅ empty value, confidence `0.0` — the project-2 `n/a` lesson, already holding |
 | **Per-field timestamps are real, not plausible-looking fabrications** | ✅ **verified against ground truth** — see below |
 | Hinglish / code-mixed speech works | ⚠️ works, with one real failure mode — see below |
-| **Survives real-world audio, not just studio audio** | ✅ measured to −5 dB SNR — see below |
+| **Survives real-world audio, not just studio audio** | ⚠️ measured on one clip and one draw of the noise; no dB limit is claimed, see below |
 
 ### The timestamps are real — and I checked properly
 
@@ -105,7 +105,7 @@ world is called.
 
 ---
 
-### Robustness — measured, with a real breaking point
+### Robustness
 
 The risk flagged when this brief was written: *synthetic TTS audio is much
 cleaner than a person on a warehouse floor.* So the note was deliberately
@@ -113,23 +113,15 @@ degraded — pink noise (machinery and HVAC are low-frequency, which is harder
 than white noise), a reverberant concrete room, phone-band limiting, clipping
 from a mic held too close, and combinations — and extraction re-measured.
 
-| Condition | Fields correct |
-|---|---|
-| Clean | 6/6 |
-| Pink noise at 20 / 10 / 5 / 0 dB SNR | 6/6 |
-| Reverberant room · phone band · clipped | 6/6 each |
-| Phone band + noise, reverb + noise | 6/6 |
-| **−5 dB SNR** — noise *louder* than the speech | **6/6** |
-| Everything stacked at −5 dB | 6/6 |
-| −10 dB SNR | 1/6 |
-| −15 dB SNR | 0/6 |
+The table that stood here came from an August run whose outputs were not
+saved. The saved run of 10 December 2026, its scores and the 20-draw spread of
+the local noise check are in the README, under "How noisy can it be before it
+stops working?". That run is one clip, one draw of the noise and one run per
+condition, so it gives no dB level down to which extraction works.
 
-**It holds up far better than expected — down to about −5 dB.** For context, that
-is standing next to running machinery.
-
-**But the failure mode below that is the dangerous kind.** It does not error, it
-invents. At −10 dB, *"aisle four, bay seven"* came back as *"apartment 4 day
-care"*, with the same confident tone as a correct answer.
+**The failure mode in heavy noise is the dangerous kind.** It does not error, it
+invents. On the saved −10 dB clip, *"aisle four, bay seven"* came back as *"the
+hall"* in a fluent transcript.
 
 So this is a product requirement, not a footnote: **estimate the noise floor
 locally before sending anything**, and when a recording is below the level where
@@ -192,7 +184,7 @@ English and a tool somebody can use on an Indian warehouse floor.
 
 | Risk | Handling |
 |---|---|
-| ~~Real speech is messier than TTS~~ | ✅ **Measured.** Holds to −5 dB SNR across noise, reverb, phone band and clipping. Below −10 dB it invents plausible values, so the app estimates the noise floor and warns rather than guessing. Still worth one real human recording before shipping |
+| Real speech is messier than TTS | ⚠️ **Measured on one synthetic clip and one draw of the noise** (README, "How noisy can it be before it stops working?"). On the −10 dB clip it invented plausible values, so the app runs a local noise check before sending. That check is not a dB threshold: its decision at −5 dB and at −10 dB changes with the noise draw. No real speaker has been tested |
 | Long notes push audio over the inline limit | Files API above ~15 MB; a 10-minute note is ~19 MB of 16 kHz mono |
 | Browser mic permissions differ across browsers | Test Safari, not just Chrome — this is India, plenty of iPhones |
 | Someone speaks a field that isn't on the form | Capture it as an unmatched note rather than dropping it silently |

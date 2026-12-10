@@ -1,0 +1,15 @@
+local noise check (backend.audio.inspect) on note.wav, 19.3 s
+refuses below a modulation index of 0.455, warns below 0.49
+pink noise, 20 draws per level (seeds 1 to 20); seed 0 is the draw the sweep sent to the model
+
+     level | seed 0            | passes  warns refuses | modulation index, lowest to highest
+     20 dB | 0.5389 good       |     20      0       0 | 0.5349 to 0.5435
+     10 dB | 0.5482 good       |     20      0       0 | 0.5295 to 0.5639
+      5 dB | 0.5468 good       |     20      0       0 | 0.5046 to 0.5721
+      0 dB | 0.5204 poor       |      0     17       3 | 0.4305 to 0.5368
+     -5 dB | 0.4750 poor       |      0      8      12 | 0.3477 to 0.4959
+    -10 dB | 0.4415 unusable   |      0      6      14 | 0.2606 to 0.5759
+    -15 dB | 0.4333 unusable   |      0      3      17 | 0.3249 to 0.4773
+
+passes = good, warns = poor (sent, with a warning), refuses = unusable (never sent).
+No model call is made here, so this says nothing about what the model returns on these draws.

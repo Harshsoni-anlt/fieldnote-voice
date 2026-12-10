@@ -61,39 +61,128 @@ what your world is called.
 
 ## How noisy can it be before it stops working?
 
-Measured, not assumed. `scripts/robustness.py` degrades a known note the ways a
-real site does — pink noise (machinery is low-frequency, harder than white), a
-reverberant concrete room, phone-band limiting, clipping from a mic held too
-close — and re-checks extraction.
+`scripts/robustness.py` takes one note and degrades it with pink noise, a
+synthetic reverberant room, phone-band limiting and clipping. It sends each
+version to the model and counts the fields that come back right. It also
+records what the app's local noise check does with the same audio.
 
-| Condition | Fields correct |
-|---|---|
-| Clean | 6/6 |
-| Pink noise at 20 / 10 / 5 / 0 dB SNR | 6/6 |
-| Reverberant room · phone band · clipped | 6/6 each |
-| **−5 dB SNR** — noise *louder* than the speech | **6/6** |
-| Everything stacked at −5 dB | 6/6 |
-| −10 dB | 1/6 |
-| −15 dB | 0/6 |
+| Condition | Lenient | Strict | Local noise check on that clip |
+|---|---|---|---|
+| Clean | 6/6 | 5/6 | passes |
+| Pink noise at 20 dB SNR | not measured | not measured | passes |
+| Pink noise at 10 / 5 dB SNR | 6/6 each | 6/6 each | passes |
+| Pink noise at 0 dB SNR | 6/6 | 5/6 | passes with a warning |
+| Pink noise at −5 dB SNR | 6/6 | 6/6 | passes with a warning |
+| Pink noise at −10 dB SNR | 1/6 | 0/6 | refuses |
+| Pink noise at −15 dB SNR | 0/6 | 0/6 | refuses |
+| Reverberant room alone | not measured | not measured | passes |
+| Phone band · clipped | 6/6 each | 6/6 each | passes |
+| Phone band + noise at 10 dB · reverb + noise at 5 dB | 6/6 each | 6/6 each | passes |
 
-It holds up to about **−5 dB**, which is standing next to running machinery.
+What this is: one clip (`data/sample/note.wav`, 19 seconds, English, a
+synthetic voice), one run per condition, on 10 December 2026 with
+`gemini-3.5-flash-lite`. The noise is one fixed draw (seed 0) scaled to each
+level, so every noise row is the same noise at a different volume. The sweep
+sends its own prompt and six fixed fields; it does not go through a form built
+in the app. 11 of the 13 conditions were answered. Pink noise at 20 dB and the
+reverberant room alone got a 503 from the API and were not measured. No real
+speaker has been tested. Every value and transcript is in
+[`docs/robustness-results.json`](docs/robustness-results.json).
 
-**The failure past that is the dangerous kind: it does not error, it invents.**
-At −10 dB, *"aisle four, bay seven"* came back as *"apartment 4 day care"*,
-stated as confidently as a correct answer.
+**How a field is scored.** Each condition gets two scores. Lenient: every key
+word of the field is there. The location needs both "aisle 4" and "bay 7", the
+issue both "damaged" and "pallet", the quantity "3", the severity "medium",
+the due value "Monday" and the reference "WH4921". "isle" is accepted for
+"aisle".
+Strict: the same key words with "aisle" spelt as the note says it, and a value
+that adds a word the note never says counts as wrong. That rule applies to
+every field. Digits count as the number words, and "and" and "with" are
+ignored. The strict score makes no allowance for spelling.
 
-So the app checks the noise floor locally before spending anything, and refuses
-rather than guessing. Run it on your own recordings:
+The two scores differ in three rows. Clean is 5 of 6 strict: the sixth is the
+right place spelt "isle 4, bay 7". 0 dB is 5 of 6 strict: the issue came back
+as "damaged pallet, crushed heartens, torn shrink wrap", and nobody said
+"heartens". −10 dB is 1 of 6 lenient: the due value "Monday, May 9th" has the
+right day and a date the note never gives.
+
+The scoring rules were written after the outputs were seen; the raw outputs are
+in the results file, and the re-score command needs no key. The earlier
+figures, including those in the console log
+[`docs/robustness-run.txt`](docs/robustness-run.txt), came from a check that
+accepted any one matching word, and these replace them.
+
+The note in `data/sample/note.wav` is longer than the example quoted near the
+top of this page, and its written text is not in the repo. The strict rule
+takes the note's words from this run's transcripts, where five conditions
+return the same text word for word, numerals aside. That text is `NOTE` in
+`scripts/robustness.py`.
 
 ```bash
-python scripts/robustness.py            # the full sweep
-python scripts/robustness.py --quick    # three conditions
+python scripts/robustness.py --selftest
+python scripts/robustness.py --rescore docs/robustness-results.json
 ```
 
-**The gate is deliberately biased toward letting audio through.** Wrongly
-refusing good audio makes the app useless; wrongly passing degraded audio
-produces a warning telling you to check each value — which you can, because
-every value plays back. Only recordings that collapse entirely are blocked.
+Run these with the virtualenv that `run.sh` creates
+(`source .venv/bin/activate`).
+
+On this one draw the lenient score is 6 of 6 at every measured noise level
+from 10 dB to −5 dB, and the one strict miss in noise is the misheard word at
+0 dB. At −10 dB the model returned no error. It returned a fluent transcript
+about a damaged tile, with *"Aisle four, bay seven"* as *"the hall"* and the
+reference *WH4921* as *"788-4921"*. The one lenient point is the day, Monday,
+with an invented date attached. At −15 dB it returned an empty transcript and
+six empty fields.
+
+These are results for one clip and one draw of the noise. They do not give a
+dB level down to which extraction works.
+
+### The local noise check is not a dB threshold
+
+The app runs a local check on every recording before any API call and refuses
+a recording it classes as unusable. The check computes a modulation index from
+the audio and refuses below 0.455. In the table above, the −5 dB clip has an
+index of 0.475 and passes with a warning, and the −10 dB clip has 0.4415 and
+is refused. Both come from the one noise draw.
+
+I rebuilt the same clip with 20 other draws of the same pink noise (seeds 1 to
+20) and ran the check on each. This needs no key and makes no model call:
+
+```bash
+python scripts/robustness.py --gate-spread
+```
+
+| Level | Passes | Passes with a warning | Refuses | Modulation index, lowest to highest |
+|---|---|---|---|---|
+| 20 dB | 20 | 0 | 0 | 0.5349 to 0.5435 |
+| 10 dB | 20 | 0 | 0 | 0.5295 to 0.5639 |
+| 5 dB | 20 | 0 | 0 | 0.5046 to 0.5721 |
+| 0 dB | 0 | 17 | 3 | 0.4305 to 0.5368 |
+| −5 dB | 0 | 8 | 12 | 0.3477 to 0.4959 |
+| −10 dB | 0 | 6 | 14 | 0.2606 to 0.5759 |
+| −15 dB | 0 | 3 | 17 | 0.3249 to 0.4773 |
+
+The output is saved in
+[`docs/robustness-gate-spread.txt`](docs/robustness-gate-spread.txt).
+
+At −5 dB the check refuses 12 of the 20 draws and passes 8 with a warning. At
+−10 dB it refuses 14 and lets 6 through. At 0 dB it refuses 3. At −5 dB the
+decision depends on the noise draw, so the check is not a threshold at a given
+dB. The model was run on the seed 0 draw only, so nothing here says what it
+returns on the other 20. The cut-off was set on this same clip, in an earlier
+run whose outputs are not in the repo.
+
+The cut-off is meant to lean toward letting audio through, because a refused
+good recording makes the app useless and a passed noisy one still carries a
+warning to check each value against its audio. The spread shows it does not do
+that reliably: at −5 dB, where the measured draw scored 6 of 6, it refuses 12
+of 20 draws.
+
+Re-run the sweep on the sample note:
+
+```bash
+python scripts/robustness.py            # the full sweep: needs a Gemini key, 13 API calls
+python scripts/robustness.py --quick    # three conditions: needs a key, 3 API calls
+```
 
 ## Quickstart
 
@@ -137,9 +226,12 @@ WAV and needs four Python packages.
 - **A model is not a stenographer.** It miscounts, and it is confident when it
   is wrong. Every value sits beside the audio it came from precisely so a human
   can check it, and the dashboard measures how often one had to.
-- **Below about −10 dB SNR it invents rather than fails.** The noise check
-  exists for this and is coarse — calibrated on eleven synthetic conditions from
-  one source clip. It catches "you cannot trust this"; it does not grade audio.
+- **In heavy noise it can invent rather than fail.** On the one measured clip
+  and noise draw at −10 dB SNR it returned a wrong location and a wrong
+  reference with no error (`gemini-3.5-flash-lite`, 10 December 2026). The
+  local noise check is coarse. Its cut-off was set on one source clip, and
+  over 20 draws of the same noise its decision goes both ways at −5 dB and at
+  −10 dB. It is not a dB limit, so check each value against its audio.
 - **Ambiguity is real.** "One pallet damaged, three cartons crushed" against a
   field called *Items affected* is genuinely ambiguous. It picks one and you fix
   it — that is what the review screen is for.

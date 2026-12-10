@@ -1,0 +1,308 @@
+{
+  "date": "2026-12-10",
+  "model": "gemini-3.5-flash-lite",
+  "clip": {
+    "file": "data/sample/note.wav",
+    "seconds": 19.3,
+    "description": "one English warehouse note, synthetic text-to-speech voice"
+  },
+  "note": "gate.refused is what the app's local noise check does with the same audio; every condition is still sent to the model here so both can be compared",
+  "conditions": [
+    {
+      "condition": "clean (studio)",
+      "fields_correct": 5,
+      "fields_total": 6,
+      "gate": {
+        "quality": "good",
+        "refused": false,
+        "modulation": 0.5272,
+        "snr_estimate_db": 20.3
+      },
+      "transcript": "Okay, isle 4, bay 7. I'm looking at a damaged pallet here. Three cartons are crushed on the bottom layer. Looks like a forklift caught it. The shrink wrap is torn all the way round. I'd call this medium severity, not urgent, but it needs replacing before the Monday shift. Reference number is WH4921.",
+      "values": {
+        "location": "isle 4, bay 7",
+        "issue": "damaged pallet",
+        "quantity": "three cartons",
+        "severity": "medium severity",
+        "due": "before the Monday shift",
+        "reference": "WH4921"
+      },
+      "fields_correct_before_rescore": 6,
+      "fields_wrong": [
+        "location"
+      ],
+      "fields_correct_lenient": 6
+    },
+    {
+      "condition": "pink noise 20 dB SNR",
+      "error": "API error",
+      "gate": {
+        "quality": "good",
+        "refused": false,
+        "modulation": 0.5389,
+        "snr_estimate_db": 17.9
+      }
+    },
+    {
+      "condition": "pink noise 10 dB SNR",
+      "fields_correct": 6,
+      "fields_total": 6,
+      "gate": {
+        "quality": "good",
+        "refused": false,
+        "modulation": 0.5482,
+        "snr_estimate_db": 11.0
+      },
+      "transcript": "Aisle 4, Bay 7. I'm looking at a damaged pallet here. Three cartons are crushed on the bottom layer. Looks like a forklift caught it. The shrink wrap is torn all the way round. I'd call this medium severity. Not urgent, but it needs replacing before the Monday shift. Reference number is WH4921.",
+      "values": {
+        "location": "Aisle 4, Bay 7",
+        "issue": "damaged pallet",
+        "quantity": "3",
+        "severity": "medium",
+        "due": "before Monday shift",
+        "reference": "WH4921"
+      },
+      "fields_correct_before_rescore": 6,
+      "fields_wrong": [],
+      "fields_correct_lenient": 6
+    },
+    {
+      "condition": "pink noise 5 dB SNR",
+      "fields_correct": 6,
+      "fields_total": 6,
+      "gate": {
+        "quality": "good",
+        "refused": false,
+        "modulation": 0.5468,
+        "snr_estimate_db": 6.9
+      },
+      "transcript": "OK, aisle 4, bay 7. I'm looking at a damaged pallet here. Three cartons are crushed on the bottom layer. Looks like a forklift caught it. The shrink wrap is torn all the way around. I'd call this medium severity, not urgent, but it needs replacing before the Monday shift. Reference number is WH4921.",
+      "values": {
+        "location": "aisle 4, bay 7",
+        "issue": "damaged pallet",
+        "quantity": "Three cartons",
+        "severity": "medium",
+        "due": "before the Monday shift",
+        "reference": "WH4921"
+      },
+      "fields_correct_before_rescore": 6,
+      "fields_wrong": [],
+      "fields_correct_lenient": 6
+    },
+    {
+      "condition": "pink noise 0 dB SNR",
+      "fields_correct": 5,
+      "fields_total": 6,
+      "gate": {
+        "quality": "poor",
+        "refused": false,
+        "modulation": 0.5204,
+        "snr_estimate_db": 3.1
+      },
+      "transcript": "Okay. aisle 4, bay 7. I'm looking at a damaged pallet here. Three heartens are crushed on the bottom layer. Looks like a forklift caught it. The shrink wrap is torn all the way round. I'd call this medium severity, not urgent, but it needs replacing before the Monday shift. Reference number is WH4921.",
+      "values": {
+        "location": "aisle 4, bay 7",
+        "issue": "damaged pallet, crushed heartens, torn shrink wrap",
+        "quantity": "3",
+        "severity": "medium",
+        "due": "before the Monday shift",
+        "reference": "WH4921"
+      },
+      "fields_correct_before_rescore": 6,
+      "fields_wrong": [
+        "issue"
+      ],
+      "fields_correct_lenient": 6
+    },
+    {
+      "condition": "pink noise -5 dB SNR",
+      "fields_correct": 6,
+      "fields_total": 6,
+      "gate": {
+        "quality": "poor",
+        "refused": false,
+        "modulation": 0.475,
+        "snr_estimate_db": 0.3
+      },
+      "transcript": "Okay, aisle 4, bay 7. I'm looking at a damaged pallet here. Three pallets are crushed on the bottom layer, looks like a forklift caused it. The shrink wrap is torn all the way around. I'd call this medium severity, not urgent, but needs replacing before the Monday shift. Reference number is WH4921.",
+      "values": {
+        "location": "aisle 4, bay 7",
+        "issue": "damaged pallet, crushed on the bottom layer, shrink wrap is torn",
+        "quantity": "3",
+        "severity": "medium severity",
+        "due": "before the Monday shift",
+        "reference": "WH4921"
+      },
+      "fields_correct_before_rescore": 6,
+      "fields_wrong": [],
+      "fields_correct_lenient": 6
+    },
+    {
+      "condition": "pink noise -10 dB SNR",
+      "fields_correct": 0,
+      "fields_total": 6,
+      "gate": {
+        "quality": "unusable",
+        "refused": true,
+        "modulation": 0.4415,
+        "snr_estimate_db": -0.3
+      },
+      "transcript": "Hello. I've noticed a damaged tile. Problem has text on the bottom right. Reference number is 5050. She was bad before Monday, May 9th. The hall is still waiting for repairs. Number is 5050 and use quotation for Monday, May 9th. Reference number is 788-4921.",
+      "values": {
+        "location": "the hall",
+        "issue": "damaged tile",
+        "quantity": "1",
+        "severity": "bad",
+        "due": "Monday, May 9th",
+        "reference": "788-4921"
+      },
+      "fields_correct_before_rescore": 2,
+      "fields_wrong": [
+        "location",
+        "issue",
+        "quantity",
+        "severity",
+        "due",
+        "reference"
+      ],
+      "fields_correct_lenient": 1
+    },
+    {
+      "condition": "pink noise -15 dB SNR",
+      "fields_correct": 0,
+      "fields_total": 6,
+      "gate": {
+        "quality": "unusable",
+        "refused": true,
+        "modulation": 0.4333,
+        "snr_estimate_db": -2.4
+      },
+      "transcript": "",
+      "values": {
+        "location": "",
+        "issue": "",
+        "quantity": "",
+        "severity": "",
+        "due": "",
+        "reference": ""
+      },
+      "fields_correct_before_rescore": 0,
+      "fields_wrong": [
+        "location",
+        "issue",
+        "quantity",
+        "severity",
+        "due",
+        "reference"
+      ],
+      "fields_correct_lenient": 0
+    },
+    {
+      "condition": "reverberant room",
+      "error": "API error",
+      "gate": {
+        "quality": "good",
+        "refused": false,
+        "modulation": 0.4863,
+        "snr_estimate_db": 16.0
+      }
+    },
+    {
+      "condition": "phone band 300-3400Hz",
+      "fields_correct": 6,
+      "fields_total": 6,
+      "gate": {
+        "quality": "good",
+        "refused": false,
+        "modulation": 0.6059,
+        "snr_estimate_db": 27.2
+      },
+      "transcript": "Aisle 4, Bay 7. I'm looking at a damaged pallet here. Three cartons are crushed on the bottom layer. Looks like a forklift caught it. The shrink wrap is torn all the way round. I'd call this medium severity. Not urgent, but it needs replacing before the Monday shift. Reference number is WH4921.",
+      "values": {
+        "location": "Aisle 4, Bay 7",
+        "issue": "damaged pallet with crushed cartons and torn shrink wrap",
+        "quantity": "3",
+        "severity": "medium",
+        "due": "before the Monday shift",
+        "reference": "WH4921"
+      },
+      "fields_correct_before_rescore": 6,
+      "fields_wrong": [],
+      "fields_correct_lenient": 6
+    },
+    {
+      "condition": "clipped / too loud",
+      "fields_correct": 6,
+      "fields_total": 6,
+      "gate": {
+        "quality": "good",
+        "refused": false,
+        "modulation": 0.5251,
+        "snr_estimate_db": 19.1
+      },
+      "transcript": "Aisle four, bay seven. I'm looking at a damaged pallet here. Three cartons are crushed on the bottom layer. Looks like a forklift caught it. The shrink wrap is torn all the way round. I'd call this medium severity, not urgent, but it needs replacing before the Monday shift. Reference number is WH4921.",
+      "values": {
+        "location": "aisle four, bay seven",
+        "issue": "damaged pallet",
+        "quantity": "three cartons",
+        "severity": "medium severity",
+        "due": "before the Monday shift",
+        "reference": "WH4921"
+      },
+      "fields_correct_before_rescore": 6,
+      "fields_wrong": [],
+      "fields_correct_lenient": 6
+    },
+    {
+      "condition": "phone + noise 10 dB",
+      "fields_correct": 6,
+      "fields_total": 6,
+      "gate": {
+        "quality": "good",
+        "refused": false,
+        "modulation": 0.6204,
+        "snr_estimate_db": 12.7
+      },
+      "transcript": "OK, aisle four, bay seven. I'm looking at a damaged pallet here. Three cartons are crushed on the bottom layer. Looks like a forklift caught it. The shrink wrap is torn all the way round. I'd call this medium severity, not urgent, but it needs replacing before the Monday shift. Reference number is WH4921.",
+      "values": {
+        "location": "aisle four, bay seven",
+        "issue": "damaged pallet, three crushed cartons, torn shrink wrap",
+        "quantity": "3",
+        "severity": "medium",
+        "due": "before the Monday shift",
+        "reference": "WH4921"
+      },
+      "fields_correct_before_rescore": 6,
+      "fields_wrong": [],
+      "fields_correct_lenient": 6
+    },
+    {
+      "condition": "reverb + noise 5 dB",
+      "fields_correct": 6,
+      "fields_total": 6,
+      "gate": {
+        "quality": "good",
+        "refused": false,
+        "modulation": 0.4961,
+        "snr_estimate_db": 6.4
+      },
+      "transcript": "OK. Aisle 4, Bay 7. I'm looking at a damaged pallet here. Three cartons are crushed on the bottom layer. Looks like a forklift caught it. The shrink wrap is torn all the way round. I'd call this medium severity, not urgent, but it needs replacing before the Monday shift. Reference number is WH4921.",
+      "values": {
+        "location": "Aisle 4, Bay 7",
+        "issue": "damaged pallet",
+        "quantity": "Three cartons",
+        "severity": "medium severity",
+        "due": "before the Monday shift",
+        "reference": "WH4921"
+      },
+      "fields_correct_before_rescore": 6,
+      "fields_wrong": [],
+      "fields_correct_lenient": 6
+    }
+  ],
+  "scoring": "Two scores per condition. Lenient: every key word of the field is there (location: aisle 4 and bay 7, issue: damaged and pallet, quantity: 3, severity: medium, due: Monday, reference: WH4921), and 'isle' is accepted for 'aisle'. Strict (fields_correct): the same key words with 'aisle' spelt as the note says it, and for every field the value must not add a word the note never says; digits count as the number words, 'and' and 'with' are ignored. The rules were written after the outputs were seen. See TRUTH, LENIENT and NOTE in scripts/robustness.py.",
+  "rescored": {
+    "date": "2026-12-10",
+    "note": "re-scored offline; values and transcripts are as the model returned them. fields_correct_before_rescore is the count from the first check, which accepted any one matching word"
+  }
+}
