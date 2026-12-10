@@ -59,11 +59,11 @@ Run against the live API on 2 Aug. Test audio generated locally with macOS
 | Gemini takes audio natively and fills a user-defined schema in **one call** | ✅ 19.3s note → transcript + 7 fields, 1,106 tokens, 7.1s |
 | Spoken values get **normalised** | ✅ "three" → `3`, "W H four nine two one" → `WH4921` |
 | A field the note never mentions doesn't get invented | ✅ empty value, confidence `0.0` — the project-2 `n/a` lesson, already holding |
-| **Per-field timestamps are real, not plausible-looking fabrications** | ✅ **verified against ground truth** — see below |
+| **Per-field timestamps are real, not plausible-looking fabrications** | ⚠️ checked once, on one clip and three fields; no script re-runs it, see below |
 | Hinglish / code-mixed speech works | ⚠️ works, with one real failure mode — see below |
 | **Survives real-world audio, not just studio audio** | ⚠️ measured on one clip and one draw of the noise; no dB limit is claimed, see below |
 
-### The timestamps are real — and I checked properly
+### The timestamps: one check, at build time
 
 A model returning confident-looking timestamps proves nothing; project 2 taught
 that the hard way. So: audio was generated with deliberate silences, the true
@@ -76,8 +76,9 @@ against them.
 | reference | 9.4–11.4s | 9.6–11.9s | ✅ |
 | severity | 16.3–17.2s | 16.1–17.4s | ✅ |
 
-Every window lands inside real speech, within a few hundred milliseconds. The
-citation feature is safe to build on.
+On this clip every window landed inside real speech, within a few hundred
+milliseconds. That is one clip and three fields, and the script that measured
+it is not in the repo, so treat the windows as the model's estimate.
 
 ### Hinglish: works, and here is the failure mode
 

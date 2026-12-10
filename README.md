@@ -48,8 +48,8 @@ JSON.
   [offline tests](#tests) check that a silent recording is refused and that
   noise with no speech in it is classed unusable. They need no key.
 - **Timings.** The start and end time that comes back with each value is the
-  model's own estimate. Nothing in the repo measures how accurate those times
-  are.
+  model's own estimate. `docs/BRIEF.md` records one check, on one clip and three
+  fields; nothing in the repo re-runs it.
 
 ---
 

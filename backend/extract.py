@@ -6,8 +6,9 @@ whatever fields somebody typed into the form builder. There is no fixed set of
 things this can capture — the form *is* the configuration.
 
 Every value comes back with the audio window it was heard in, so a person can
-play those two seconds and check it. Verified against ground truth: windows land
-inside real speech within a few hundred milliseconds (docs/BRIEF.md).
+play those two seconds and check it. The windows are the model's own estimate.
+One check at build time, on one clip and three fields, is recorded in
+docs/BRIEF.md; no script in the repo re-runs it.
 """
 
 from __future__ import annotations
