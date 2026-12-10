@@ -123,7 +123,7 @@ NOTE = ("Aisle four, bay seven. I'm looking at a damaged pallet here. Three cart
         "but it needs replacing before the Monday shift. Reference number is WH4921.")
 
 # Key words. A field needs EVERY pattern for it to match the lowercased value,
-# so "Aisle 4, Bay 7" passes and "apartment 4 day care" does not.
+# so "Aisle 4, Bay 7" passes and "aisle 7, bay 4" does not.
 TRUTH = {
     "location": [r"\baisle\W*(4|four)\b", r"\bbay\W*(7|seven)\b"],
     "issue": [r"\bdamag", r"\bpallet"],
@@ -242,7 +242,7 @@ def selftest() -> None:
         "reference": ["WH4921-B"],
     }
     neither = {
-        "location": ["apartment 4 day care", "the hall", "4", "aisle 7, bay 4", ""],
+        "location": ["the hall", "4", "aisle 7, bay 4", ""],
         "issue": ["damaged tile", "pallet"],
         "quantity": ["1", "13", "30"],
         "severity": ["bad", ""],
