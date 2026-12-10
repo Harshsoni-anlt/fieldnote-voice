@@ -50,7 +50,7 @@ export default function Dashboard({ goto }: { goto: (p: "record") => void }) {
           <div className="py-12 text-center">
             <div className="flex justify-center"><Spinner label="Reading a sample note…" /></div>
             <p className="text-xs mt-3 max-w-md mx-auto leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              Checking the noise floor, then transcribing and filling a form in one pass.
+              Checking how clearly speech stands out from the noise, then transcribing and filling a form in one pass.
               A real extraction, not a fixture.
             </p>
           </div>
@@ -84,8 +84,8 @@ export default function Dashboard({ goto }: { goto: (p: "record") => void }) {
           hint="How often a human changed what it heard"
           accent={stats.correction_rate <= 10 ? "var(--good)" : "var(--sev-medium)"}
         />
-        <Stat label="Not mentioned" value={`${stats.not_heard_rate}%`}
-              hint="Fields left empty rather than guessed" />
+        <Stat label="Not heard" value={`${stats.not_heard_rate}%`}
+              hint="Stored empty: the model wasn't sure it heard them" />
         <Stat label="Records" value={stats.records} hint="Saved and exportable" />
         <Stat label="Tokens" value={stats.tokens.toLocaleString()}
               hint={`${stats.compute_seconds}s of processing`} />

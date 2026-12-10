@@ -3,6 +3,9 @@
 **Status:** brief written 2 Aug 2026. Core assumptions **already tested against
 a live API**, results below. Ready to build.
 
+The figures in this brief come from runs on 2 Aug 2026 whose output was not saved.
+The README's measured results replace them.
+
 ---
 
 ## The problem
@@ -130,7 +133,9 @@ answers can be trusted, say so plainly and let the person re-record. Cheap
 (numpy, no API call), and it is the audio version of the lesson project 2 learned
 twice — a system that reports false findings is worse than one that finds nothing.
 
-`scripts/robustness.py` ships so anyone can re-run this on their own recordings.
+`scripts/robustness.py` ships so the sweep can be re-run. Its scoring is written for the
+sample note, so on your own recording only `--gate-spread` (the local noise check, no key)
+means anything.
 
 ## Scope
 
@@ -163,9 +168,9 @@ twice — a system that reports false findings is worse than one that finds noth
 
 | Need | Choice | Why |
 |---|---|---|
-| Speech + extraction | Gemini Flash-Lite, audio inline | One call does both. ~32 tokens/second of audio |
+| Speech + extraction | Gemini Flash-Lite, audio inline | One call does both. 32 tokens/second of audio (Google's documented rate) |
 | Recording | Browser `MediaRecorder` | No install, works on a phone browser |
-| Offline path | `faster-whisper` + Ollama | No torch (CTranslate2). Slower, no per-field timestamps |
+| Offline path | `faster-whisper` + Ollama (not built) | No torch (CTranslate2). Slower, no per-field timestamps |
 | Storage | SQLite | One file |
 | UI | Vite + React + TS + Tailwind | Same as project 2 — my tools, not a shared runtime |
 
@@ -186,7 +191,7 @@ English and a tool somebody can use on an Indian warehouse floor.
 | Risk | Handling |
 |---|---|
 | Real speech is messier than TTS | ⚠️ **Measured on one synthetic clip and one draw of the noise** (README, "How noisy can it be before it stops working?"). On the −10 dB clip it invented plausible values, so the app runs a local noise check before sending. That check is not a dB threshold: its decision at −5 dB and at −10 dB changes with the noise draw. No real speaker has been tested |
-| Long notes push audio over the inline limit | Files API above ~15 MB; a 10-minute note is ~19 MB of 16 kHz mono |
+| Long notes push audio over the inline limit | Not built: audio is always sent inline. The plan was the Files API above ~15 MB; a 10-minute note is ~19 MB of 16 kHz mono |
 | Browser mic permissions differ across browsers | Test Safari, not just Chrome — this is India, plenty of iPhones |
 | Someone speaks a field that isn't on the form | Capture it as an unmatched note rather than dropping it silently |
 
