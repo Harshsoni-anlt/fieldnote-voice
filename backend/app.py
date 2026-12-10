@@ -51,9 +51,15 @@ async def _seed_demo() -> None:
         form = db.form_with_fields(1)
         if not form:
             return
+        data = await asyncio.to_thread(src.read_bytes)
+        info = await asyncio.to_thread(audio.inspect, data)
+        # The same refusal /api/extract makes: audio the check calls unusable
+        # never reaches the model.
+        if info.quality in ("silent", "unusable"):
+            log.info("demo not seeded: the sample note is %s", info.quality)
+            return
         dest = Path(config.UPLOAD_DIR) / f"demo-{uuid.uuid4().hex[:8]}.wav"
-        await asyncio.to_thread(lambda: dest.write_bytes(src.read_bytes()))
-        info = await asyncio.to_thread(audio.inspect, dest.read_bytes())
+        await asyncio.to_thread(dest.write_bytes, data)
         rec_id = _insert_recording(src.name, dest, info)
         log.info("seeding the first-run demo from %s", src.name)
         rec = await _run_extraction(rec_id, form)
