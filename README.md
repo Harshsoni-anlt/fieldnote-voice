@@ -256,7 +256,7 @@ per second, so a one-minute note is roughly 2,000 tokens.
 **No ffmpeg.** `AudioContext` in the browser already decodes webm, mp3, m4a, wav
 and ogg, so recordings and uploads are decoded, mixed to mono, resampled to
 16 kHz and encoded as WAV before they are sent. The server only ever sees plain
-WAV and needs four Python packages.
+WAV and needs seven Python packages, listed in `requirements.txt`.
 
 ## Honest limitations
 
@@ -300,7 +300,7 @@ first. Records leave through CSV, JSON or a webhook you point anywhere.
 
 What carries across is the discipline, not the architecture: answers cite real
 evidence, limitations go in the README, you bring your own data, and it runs on
-a laptop for nothing.
+a laptop with a free-tier API key.
 
 ## License
 

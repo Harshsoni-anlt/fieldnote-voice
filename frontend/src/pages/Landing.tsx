@@ -47,8 +47,8 @@ const CLAIMS: [string, string][] = [
    "Too noisy to trust and it says so before spending anything. A field nobody mentioned stays empty instead of plausible."],
   ["The correction rate is measured",
    "Every edit is kept against what the machine first said, so how often a human had to fix it is a number rather than a claim."],
-  ["It runs on a laptop, for nothing",
-   "No GPU, no monthly bill, no ffmpeg. The browser decodes the audio; the server needs four Python packages."],
+  ["It runs on a laptop, on a free key",
+   "No GPU and no ffmpeg. The browser prepares the audio; the server needs seven Python packages and a free-tier Gemini key."],
 ];
 
 function useReveal<T extends HTMLElement>() {

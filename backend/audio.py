@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Audio inspection. Standard-library `wave` plus numpy — nothing to install.
+"""Audio inspection, with the standard-library `wave` module and numpy.
 
 Decoding happens in the browser (`AudioContext` handles mp3, m4a, webm, wav and
-hands back 16 kHz mono WAV), so the server never needs a codec. That keeps the
-install to four packages and means there is no ffmpeg step to explain.
+hands back 16 kHz mono WAV), so the server never needs a codec and there is no
+ffmpeg step to explain.
 
 The one thing worth doing here is the noise check. In the saved sweep
 (docs/robustness-results.json: one synthetic clip, one draw of the noise, one
