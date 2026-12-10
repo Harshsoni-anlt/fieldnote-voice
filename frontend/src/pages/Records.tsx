@@ -27,7 +27,7 @@ export default function Records() {
   const send = async () => {
     setError(""); setNote("");
     try {
-      const r = await api.send();
+      const r = await api.send(formId ?? undefined);
       setNote(`Sent ${r.sent} record${r.sent === 1 ? "" : "s"} to the webhook.`);
       await refresh();
     } catch (e) {
@@ -80,7 +80,7 @@ export default function Records() {
           <a href={`/api/records/export.json${formId ? `?form_id=${formId}` : ""}`} download>
             <Button size="sm">Export JSON</Button>
           </a>
-          <Button size="sm" variant="primary" onClick={send} title="POST these to the configured endpoint">
+          <Button size="sm" variant="primary" onClick={send} title="POST the unsent records in this list to the configured endpoint">
             Send to webhook
           </Button>
         </div>

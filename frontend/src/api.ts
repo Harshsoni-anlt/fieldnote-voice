@@ -156,7 +156,8 @@ export const api = {
   deleteRecord: (id: number) => req<{ deleted: number }>(`/records/${id}`, { method: "DELETE" }),
   records: (formId?: number) =>
     req<RecordSummary[]>(`/records${formId ? `?form_id=${formId}&status=saved` : "?status=saved"}`),
-  send: () => req<{ sent: number }>("/records/send", { method: "POST" }),
+  send: (formId?: number) =>
+    req<{ sent: number }>(`/records/send${formId ? `?form_id=${formId}` : ""}`, { method: "POST" }),
 };
 
 /** Whole recording, or just the window one field was heard in. */
