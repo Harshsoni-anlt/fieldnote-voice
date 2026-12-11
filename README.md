@@ -85,13 +85,14 @@ The form becomes the model's response schema at request time, so it is answering
 | Needed by | before the Monday shift | 14.3–15.9s |
 | Reference | WH4921 | 17.5–18.7s |
 
-Click any value and it plays those seconds back. The model writes the value; the
-evidence is real audio you can hear.
+An illustration: these timings come from an early run whose output was not saved.
+Click any value and it plays those seconds back. The model writes the value and
+says where it heard it; the audio is real, and the window is the model's estimate.
 
 ## It speaks how your people speak
 
-English, Hindi, or both in one sentence — code-mixed speech transcribes and fills
-English fields correctly.
+English, Hindi, or both in one sentence. On one synthetic Hinglish clip, with the site
+vocabulary below, the location and the issue came back correctly as English fields.
 
 The failure mode worth knowing about is **English loanwords inside Hindi
 speech**, which is exactly where site vocabulary lives:
@@ -99,7 +100,8 @@ speech**, which is exactly where site vocabulary lives:
 > "एक **pallet** damaged है" → heard as "एक **toilet** damaged है"
 
 So every form carries a **site vocabulary** — your locations, equipment names,
-code prefixes. Measured:
+code prefixes. One run of `scripts/vocab.py` on that clip, with the script's own
+prompt rather than the app's; its output is not saved:
 
 | | Result |
 |---|---|
@@ -250,8 +252,9 @@ a LAN IP will not.
 | Storage | SQLite | ₹0 |
 | UI | React + Vite + Tailwind | ₹0 |
 
-**One call does transcription and extraction**, and audio costs about 32 tokens
-per second, so a one-minute note is roughly 2,000 tokens.
+**One call does transcription and extraction.** Google documents audio input at 32
+tokens per second ([Gemini audio docs](https://aistudio.google.com/docs/audio#technical-details)),
+so a one-minute note is about 1,920 tokens of audio, plus the prompt and the answer.
 
 **No ffmpeg.** `AudioContext` in the browser already decodes webm, mp3, m4a, wav
 and ogg, so recordings and uploads are decoded, mixed to mono, resampled to
@@ -261,8 +264,8 @@ WAV and needs seven Python packages, listed in `requirements.txt`.
 ## Honest limitations
 
 - **A model is not a stenographer.** It miscounts, and it is confident when it
-  is wrong. Every value sits beside the audio it came from precisely so a human
-  can check it, and the dashboard measures how often one had to.
+  is wrong. Every value sits beside the audio the model says it came from, so a
+  human can check it, and the dashboard measures how often one had to.
 - **In heavy noise it can invent rather than fail.** On the one measured clip
   and noise draw at −10 dB SNR it returned a wrong location and a wrong
   reference with no error (`gemini-3.5-flash-lite`, 10 December 2026). The

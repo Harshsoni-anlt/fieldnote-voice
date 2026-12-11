@@ -4,8 +4,8 @@
 
 A clean studio recording proves nothing about a warehouse floor. This takes a
 known note, degrades it in the ways a real site actually degrades speech, and
-measures what survives — field accuracy and whether the audio timestamps still
-land on the words they claim to.
+measures what survives: field accuracy. The scoring is written for this note, so on
+your own recording only --gate-spread (the local noise check, no key) means anything.
 
     python scripts/robustness.py            # the full sweep: needs a Gemini key, 13 API calls
     python scripts/robustness.py --quick    # three conditions: needs a key, 3 API calls

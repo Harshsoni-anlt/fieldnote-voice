@@ -8,6 +8,7 @@ The logic with teeth has its own self-checks:
     python -m backend.extract    runtime schema, prompt, coercion
 """
 
+import asyncio
 import io
 import os
 import sys
@@ -29,6 +30,7 @@ os.environ["SEED_DEMO"] = "0"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+import backend.app as server  # noqa: E402
 from backend.app import app  # noqa: E402
 
 
@@ -104,6 +106,39 @@ def main() -> None:
         blocked = c.post("/api/extract", json={"recording_id": silent["id"], "form_id": 1})
         assert blocked.status_code == 400, blocked.status_code
         assert blocked.json()["detail"], "a refusal has to say why"
+
+        # The first-run seed makes the same refusal before its model call, and
+        # still reaches the model when the sample is fine.
+        def seed_calls(sample: bytes) -> int:
+            wav = Path(_tmp) / "seed-sample.wav"
+            wav.write_bytes(sample)
+            calls = []
+
+            async def fake_model(*a):
+                calls.append(a)
+                return {"id": -1, "values": []}  # nothing to mark saved
+
+            saved = server._sample_wav, server._run_extraction
+            server._sample_wav, server._run_extraction = (lambda: wav), fake_model
+            try:
+                asyncio.run(server._seed_demo())
+            finally:
+                server._sample_wav, server._run_extraction = saved
+            return len(calls)
+
+        noise = io.BytesIO()
+        with wave.open(noise, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(16000)
+            x = np.random.default_rng(0).standard_normal(48000) * 0.3
+            w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
+        rows = server.db.one("SELECT COUNT(*) AS n FROM recordings")["n"]
+        assert seed_calls(wav_bytes(speechlike=False)) == 0, "the seed sent audio the check refuses"
+        assert seed_calls(noise.getvalue()) == 0, "the seed sent audio the check calls unusable"
+        assert server.db.one("SELECT COUNT(*) AS n FROM recordings")["n"] == rows, "a refused seed wrote a recording"
+        assert not list(Path(server.config.UPLOAD_DIR).glob("demo-*.wav")), "a refused seed wrote a file"
+        assert seed_calls(wav_bytes()) == 1, "the seed no longer reaches the model on good audio"
 
         assert c.post("/api/recordings",
                       files={"file": ("x.txt", b"not audio", "text/plain")}).status_code == 400

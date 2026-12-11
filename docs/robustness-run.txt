@@ -1,3 +1,7 @@
+Superseded console log, kept for the record. Its counts came from a check that accepted any one
+matching word; the re-scored results are docs/robustness-results.json, summarised in the README.
+The noise is synthetic pink noise, not recorded machinery.
+
 13 conditions · 19.3s note · model gemini-3.5-flash-lite
 
 condition                   fields ok  gate       transcript excerpt

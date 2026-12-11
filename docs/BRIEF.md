@@ -3,6 +3,9 @@
 **Status:** brief written 2 Aug 2026. Core assumptions **already tested against
 a live API**, results below. Ready to build.
 
+Unless marked as the 10 December run, the figures here come from runs on 2 Aug 2026
+whose output was not saved. Only the noise results have a saved replacement, in the README.
+
 ---
 
 ## The problem
@@ -44,10 +47,10 @@ choice, date, yes/no) and whether it's required. Inspection today, delivery
 exception tomorrow, maintenance log next week — no retraining, no labelled data,
 no developer.
 
-**Every field cites the audio that produced it.** Click a value, hear the two
+**Every field cites the audio the model says produced it.** Click a value, hear the two
 seconds it came from. A supervisor can check the number without listening to the
 whole note. Same principle as the other two projects: the model writes the
-value, the evidence is real.
+value and says where it heard it.
 
 ## Already proven, before writing any product code
 
@@ -82,7 +85,7 @@ it is not in the repo, so treat the windows as the model's estimate.
 
 ### Hinglish: works, and here is the failure mode
 
-Code-mixed Hindi/English transcribes and normalises to English fields correctly.
+On one synthetic clip, code-mixed Hindi/English was transcribed and normalised to English fields.
 But **English loanwords inside Hindi speech are where it breaks** — and that is
 precisely where the domain vocabulary lives:
 
@@ -91,8 +94,8 @@ precisely where the domain vocabulary lives:
 Not a curiosity. Every site's vocabulary is exactly these words — pallet,
 carton, rack, bay, SKU codes — dropped into a sentence in another language.
 
-**Tested mitigation, and it works:** let the form carry a list of expected site
-terms, and pass them with the audio.
+**Tested mitigation, on that one clip:** pass a list of expected site terms with the
+audio. In the app, the form carries them.
 
 | | Result |
 |---|---|
@@ -124,13 +127,15 @@ condition, so it gives no dB level down to which extraction works.
 invents. On the saved −10 dB clip, *"aisle four, bay seven"* came back as *"the
 hall"* in a fluent transcript.
 
-So this is a product requirement, not a footnote: **estimate the noise floor
-locally before sending anything**, and when a recording is below the level where
+So this is a product requirement, not a footnote: **check locally how clearly
+speech stands out from the noise before sending anything**, and when a recording is below the level where
 answers can be trusted, say so plainly and let the person re-record. Cheap
 (numpy, no API call), and it is the audio version of the lesson project 2 learned
 twice — a system that reports false findings is worse than one that finds nothing.
 
-`scripts/robustness.py` ships so anyone can re-run this on their own recordings.
+`scripts/robustness.py` ships so the sweep can be re-run. Its scoring is written for the
+sample note, so on your own recording only `--gate-spread` (the local noise check, no key)
+means anything.
 
 ## Scope
 
@@ -163,9 +168,9 @@ twice — a system that reports false findings is worse than one that finds noth
 
 | Need | Choice | Why |
 |---|---|---|
-| Speech + extraction | Gemini Flash-Lite, audio inline | One call does both. ~32 tokens/second of audio |
+| Speech + extraction | Gemini Flash-Lite, audio inline | One call does both. 32 tokens/second of audio (Google's documented rate) |
 | Recording | Browser `MediaRecorder` | No install, works on a phone browser |
-| Offline path | `faster-whisper` + Ollama | No torch (CTranslate2). Slower, no per-field timestamps |
+| Offline path | `faster-whisper` + Ollama (not built) | No torch (CTranslate2). Slower, no per-field timestamps |
 | Storage | SQLite | One file |
 | UI | Vite + React + TS + Tailwind | Same as project 2 — my tools, not a shared runtime |
 
@@ -186,7 +191,7 @@ English and a tool somebody can use on an Indian warehouse floor.
 | Risk | Handling |
 |---|---|
 | Real speech is messier than TTS | ⚠️ **Measured on one synthetic clip and one draw of the noise** (README, "How noisy can it be before it stops working?"). On the −10 dB clip it invented plausible values, so the app runs a local noise check before sending. That check is not a dB threshold: its decision at −5 dB and at −10 dB changes with the noise draw. No real speaker has been tested |
-| Long notes push audio over the inline limit | Files API above ~15 MB; a 10-minute note is ~19 MB of 16 kHz mono |
+| Long notes push audio over the inline limit | Not built: audio is always sent inline. The plan was the Files API above ~15 MB; a 10-minute note is ~19 MB of 16 kHz mono |
 | Browser mic permissions differ across browsers | Test Safari, not just Chrome — this is India, plenty of iPhones |
 | Someone speaks a field that isn't on the form | Capture it as an unmatched note rather than dropping it silently |
 

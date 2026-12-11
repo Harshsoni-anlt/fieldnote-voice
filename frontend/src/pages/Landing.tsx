@@ -42,7 +42,7 @@ const CLAIMS: [string, string][] = [
   ["Every value cites its audio",
    "Click a value and hear the stretch of audio the model says it came from. That's how somebody checks a number without listening to the whole note."],
   ["It speaks how your people speak",
-   "English, Hindi, or both in one sentence. Tell it the words your site uses and 'pallet' stops coming back as 'toilet'."],
+   "English, Hindi, or both in one sentence. In one test on a synthetic voice, 'pallet' came back as 'toilet' until the site's words were passed with the audio."],
   ["It checks the noise first",
    "A local check runs before any API call and refuses audio it classes as unusable. It is coarse: on 20 draws at one noise level, it refused some and passed others with a warning."],
   ["The correction rate is measured",
@@ -131,7 +131,7 @@ export default function Landing({ onLaunch }: { onLaunch: () => void }) {
               ))}
             </span>
             <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
-              spoken in {NOTE.lang}
+              an illustration, spoken in {NOTE.lang}
             </span>
           </div>
 
@@ -178,9 +178,6 @@ export default function Landing({ onLaunch }: { onLaunch: () => void }) {
                     style={{ background: "var(--series-1)", color: "#04201c" }}>
               Open the app
             </button>
-            <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
-              a note is already read and waiting
-            </span>
           </div>
         </div>
       </section>

@@ -49,7 +49,7 @@ OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
 
 # --- Limits ---
-# Audio costs ~32 tokens/second, so length is cheap; this is a sanity bound, not
+# Google documents audio at 32 tokens/second, so length is cheap; this is a sanity bound, not
 # a cost control. Inline upload has to stay under the request ceiling.
 MAX_AUDIO_SECONDS = _int("MAX_AUDIO_SECONDS", 600)
 MAX_UPLOAD_MB = _int("MAX_UPLOAD_MB", 25)

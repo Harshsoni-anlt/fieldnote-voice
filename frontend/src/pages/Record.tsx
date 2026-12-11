@@ -174,7 +174,7 @@ export default function Record({ onSaved }: { onSaved: () => void }) {
             </div>
             <p className="text-xs mt-4 max-w-xs mx-auto leading-relaxed" style={{ color: "var(--ink-muted)" }}>
               {stage === "checking"
-                ? "Measuring the noise floor before spending anything."
+                ? "Checking how clearly speech stands out from the noise, before any API call."
                 : "Transcribing and filling the form in one pass."}
             </p>
           </div>
@@ -254,7 +254,7 @@ function Review({ record, recording, edits, setEdits, onSave, onDiscard }: {
                   {v.label}{!!v.required && <span style={{ color: "var(--sev-critical)" }}> *</span>}
                 </div>
                 <div className="text-[10px] mt-0.5 tnum" style={{ color: "var(--ink-muted)" }}>
-                  {v.heard ? `${v.start_s.toFixed(1)}s · ${Math.round(v.confidence * 100)}%` : "not mentioned"}
+                  {v.heard ? `${v.start_s.toFixed(1)}s · ${Math.round(v.confidence * 100)}%` : "not heard"}
                 </div>
               </div>
 
@@ -271,7 +271,7 @@ function Review({ record, recording, edits, setEdits, onSave, onDiscard }: {
                 </select>
               ) : (
                 <input value={edits[v.field_id] ?? ""} className={inputClass} style={inputStyle}
-                       placeholder={v.heard ? "" : "Not mentioned"}
+                       placeholder={v.heard ? "" : "Not heard"}
                        onChange={(e) => setEdits({ ...edits, [v.field_id]: e.target.value })} />
               )}
 
@@ -300,7 +300,6 @@ function Review({ record, recording, edits, setEdits, onSave, onDiscard }: {
 
         <div className="flex items-center gap-3 mt-9 flex-wrap">
           <Button variant="primary" onClick={() => onSave("saved")} disabled={missing.length > 0}>Save record</Button>
-          <Button onClick={() => onSave("draft")}>Keep as draft</Button>
           <Button variant="ghost" onClick={onDiscard}>Discard</Button>
           {missing.length > 0 && (
             <span className="text-xs" style={{ color: "var(--sev-medium)" }}>
