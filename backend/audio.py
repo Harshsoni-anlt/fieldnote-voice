@@ -95,7 +95,7 @@ def read_wav(data: bytes) -> tuple[np.ndarray, int]:
 def estimate_snr(x: np.ndarray, rate: int) -> tuple[float, float]:
     """Rough SNR in dB, and how much of the clip is speech.
 
-    ponytail: energy-percentile split, not a VAD. It only has to separate "someone
+    Shortcut: energy-percentile split, not a VAD. It only has to separate "someone
     is talking" from "room tone", which it does well enough to warn on. Swap in a
     real VAD if this ever has to score audio rather than gate it.
     """
